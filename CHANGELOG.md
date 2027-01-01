@@ -1,5 +1,11 @@
 # Changelog
 
+# [0.4.0](https://github.com/abdulrahman1s/linux-snitch/compare/v0.3.0...v0.4.0) (2027-01-01)
+
+### Features
+
+* a compact style for the widget, like those of Noctalia ([c42719f](https://github.com/abdulrahman1s/linux-snitch/commit/c42719f30b1d77fb223223825aa1e9b2f1021964))
+
 # [0.3.0](https://github.com/abdulrahman1s/linux-snitch/compare/v0.2.0...v0.3.0) (2027-01-01)
 
 ### Bug Fixes
