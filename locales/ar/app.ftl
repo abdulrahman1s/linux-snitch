@@ -201,6 +201,10 @@ offline-forbidden-text = لا يستطيع رؤية الاتصالات وتغي�
 offline-version = الخدمة من إصدار آخر
 offline-version-text = جرى تحديث Linux Snitch، لكن الخدمة ما زالت تعمل بالإصدار السابق. أعد تشغيلها بالأمر “systemctl restart linux-snitch”.
 
+locked = الخوادم التي جرى الاتصال بها خاصة بك
+locked-about = أدخل كلمة المرور لرؤيتها. يمنع هذا البرامج الأخرى من قراءة ما تستخدم الإنترنت من أجله. أما الأسئلة عن الاتصالات الجديدة فتظهر من دونها.
+locked-show = عرض الاتصالات
+
 option-unknown = خيار غير معروف { $option } (انظر ‎--help)
 option-value = الخيار { $option } يحتاج إلى قيمة
 option-size = يُكتب الحجم هكذا: 1180x680

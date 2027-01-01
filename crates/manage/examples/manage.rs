@@ -163,6 +163,7 @@ fn alert(
         id,
         expires: now() + 47,
         entry: Entry {
+            hidden: false,
             id,
             app: App {
                 id: app.into(),

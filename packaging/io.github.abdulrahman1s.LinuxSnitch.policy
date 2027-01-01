@@ -29,4 +29,16 @@
       <allow_active>auth_self_keep</allow_active>
     </defaults>
   </action>
+  <!-- Asked once by each program, as what one of them may see is no business of the others. -->
+  <action id="io.github.abdulrahman1s.LinuxSnitch.look">
+    <description>See which servers your apps connected to</description>
+    <description xml:lang="ar">رؤية الخوادم التي اتصلت بها تطبيقاتك</description>
+    <message>A program wants to see which servers your apps connected to. Cancel this if you did not just open Linux Snitch</message>
+    <message xml:lang="ar">يريد برنامج رؤية الخوادم التي اتصلت بها تطبيقاتك. ألغِ هذا إن لم تكن قد فتحت Linux Snitch الآن</message>
+    <defaults>
+      <allow_any>auth_self</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
 </policyconfig>

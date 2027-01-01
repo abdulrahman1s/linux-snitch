@@ -97,7 +97,8 @@ with subtest("Who changes it is asked for a password"):
         refused = machine.fail(f"su alice -c {command} 2>&1")
         assert "nothing here can ask" in refused, refused
     machine.succeed("su alice -c 'snitchctl dns'")
-    machine.succeed("su alice -c 'snitchctl dns log'")
+    # The names tell where somebody was.
+    machine.fail("su alice -c 'snitchctl dns log'")
     assert dns()["settings"] == settings
     assert files(machine) == before
     machine.succeed("su bob -c " + shlex.quote(f"snitchctl dns set '{FIRST}' '{SECOND}'"))

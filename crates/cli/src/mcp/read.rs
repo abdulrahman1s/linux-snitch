@@ -137,13 +137,20 @@ pub fn list(list: &ListInfo) -> Value {
     })
 }
 
+/// The user is asked for the password once, the first time an assistant wants to know something.
+pub fn client() -> Result<Client> {
+    let mut client = Client::connect()?;
+    crate::unlock(&mut client)?;
+    Ok(client)
+}
+
 // ── The tools ────────────────────────────────────────────────────
 
 pub fn status(given: Value) -> Result<Value> {
     let Nothing {} = arguments(given)?;
-    let entries = crate::entries(&mut Client::connect()?)?;
+    let entries = crate::entries(&mut client()?)?;
     let (mut state, mut day, mut alerts) = (None, None, 0);
-    Client::connect()?.watch(false, |event| {
+    client()?.watch(false, |event| {
         match event {
             Event::State(new) => state = Some(new),
             Event::Alert(_) => alerts += 1,
@@ -241,7 +248,7 @@ impl Sum {
 pub fn connections(given: Value) -> Result<Value> {
     let wanted: Wanted = arguments(given)?;
     let limit = limited(wanted.limit)?;
-    let mut client = Client::connect()?;
+    let mut client = client()?;
     let mut entries = crate::entries(&mut client)?;
     if let Some(minutes) = wanted.since_minutes {
         ensure!(
@@ -311,7 +318,7 @@ struct Which {
 }
 
 pub fn details(given: Value) -> Result<Value> {
-    let mut client = Client::connect()?;
+    let mut client = client()?;
     match arguments(given)? {
         Which { connection: Some(id), app: None } => one_connection(&mut client, id),
         Which { connection: None, app: Some(app) } => one_app(&mut client, &app),
@@ -499,7 +506,7 @@ struct WantedRules {
 pub fn rules(given: Value) -> Result<Value> {
     let wanted: WantedRules = arguments(given)?;
     let limit = limited(wanted.limit)?;
-    let state = Client::connect()?.state()?;
+    let state = client()?.state()?;
     let found: HashMap<u64, Value> =
         tidy::check(&state, now()).iter().map(|one| (one.id, crate::finding(one))).collect();
     let names = |rule: &Rule, server: &str| match &rule.remote {
@@ -538,7 +545,7 @@ pub fn rules(given: Value) -> Result<Value> {
 
 pub fn lists(given: Value) -> Result<Value> {
     let Nothing {} = arguments(given)?;
-    let state = Client::connect()?.state()?;
+    let state = client()?.state()?;
     let of_kind = |kind| {
         let lists = state.lists.iter().filter(|list| list.kind == kind);
         lists.take(MOST).map(list).collect::<Vec<_>>()
@@ -559,7 +566,7 @@ pub fn lists(given: Value) -> Result<Value> {
 
 pub fn alerts(given: Value) -> Result<Value> {
     let Nothing {} = arguments(given)?;
-    let alerts = crate::waiting(Client::connect()?)?;
+    let alerts = crate::waiting(client()?)?;
     let shown = alerts.iter().take(USUAL).map(|alert| {
         let left = (alert.expires - now()).max(0);
         json!({ "seconds_left": left, "connection": connection(&alert.entry) })

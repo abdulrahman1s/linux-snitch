@@ -5,7 +5,7 @@ use crate::engine::{Command, Handle};
 use crate::password::Peer;
 use anyhow::{Context, Result};
 use snitch_core::dns::DnsRequest;
-use snitch_core::protocol::{Reply, Request};
+use snitch_core::protocol::{Entry, Event, Reply, Request};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::fs::{PermissionsExt, chown};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -68,8 +68,64 @@ fn send(stream: &mut UnixStream, value: &impl serde::Serialize) -> Result<()> {
     Ok(stream.write_all(&line)?)
 }
 
-/// Asks the user first, if it has to. Here and not in the engine, which cannot wait.
+/// Leaves out what this client may not see. `None`: nothing stays.
+fn shown(mut event: Event) -> Option<Event> {
+    match &mut event {
+        Event::State(state) => state.hide(),
+        Event::Tick { entries, .. } => entries.iter_mut().for_each(Entry::hide),
+        Event::Log(_) => return None,
+        // Each is about one connection of now, and somebody has to see it to answer.
+        Event::Alert(_)
+        | Event::AlertOver(_)
+        | Event::Limit(_)
+        | Event::Forgotten(_)
+        | Event::NewApp(_)
+        | Event::Notice(_) => {}
+    }
+    Some(event)
+}
+
+/// For how many minutes the password counts, if it is needed to see servers.
+fn private(engine: &Handle) -> Option<u32> {
+    match engine.request(Request::State) {
+        Reply::State(state) => state.settings.private.then_some(state.settings.private_minutes),
+        // The service is about to end.
+        _ => Some(0),
+    }
+}
+
+/// An answer for this client.
 fn answer(request: Request, peer: Option<&Peer>, engine: &Handle) -> Reply {
+    let about_servers = matches!(
+        request,
+        Request::State | Request::Entries | Request::Log | Request::Dns(DnsRequest::Log { .. })
+    );
+    if let Request::Unlock = request {
+        let Some(minutes) = private(engine) else { return Reply::Done };
+        let result = peer.map_or(Err("problem-locked"), |peer| peer.unlock(minutes));
+        return result.map_or_else(|problem| Reply::Error(problem.into()), |()| Reply::Done);
+    }
+    if !about_servers || peer.is_some_and(Peer::is_unlocked) || private(engine).is_none() {
+        return confirmed(request, peer, engine);
+    }
+    if matches!(request, Request::Log | Request::Dns(_)) {
+        return Reply::Error("problem-locked".into());
+    }
+    match engine.request(request) {
+        Reply::State(mut state) => {
+            state.hide();
+            Reply::State(state)
+        }
+        Reply::Entries(mut entries) => {
+            entries.iter_mut().for_each(Entry::hide);
+            Reply::Entries(entries)
+        }
+        other => other,
+    }
+}
+
+/// Asks the user first, if it has to. Here and not in the engine, which cannot wait.
+fn confirmed(request: Request, peer: Option<&Peer>, engine: &Handle) -> Reply {
     if !matches!(
         request,
         Request::State
@@ -116,8 +172,16 @@ fn serve(mut stream: UnixStream, engine: &Handle) -> Result<()> {
             let (events, queue) = sync_channel(256);
             engine.send(Command::Watch { alerts, notices, log, events });
             stream.set_write_timeout(Some(Duration::from_secs(30)))?;
+            // The first event is the state, which says whether it is.
+            let mut private = true;
             for event in queue {
-                send(&mut stream, &event)?;
+                if let Event::State(state) = &event {
+                    private = state.settings.private;
+                }
+                let all = !private || peer.as_ref().is_some_and(Peer::is_unlocked);
+                if let Some(event) = if all { Some(event) } else { shown(event) } {
+                    send(&mut stream, &event)?;
+                }
             }
             return Ok(());
         }

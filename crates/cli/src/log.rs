@@ -115,6 +115,7 @@ fn before() -> Result<(Vec<Line>, HashMap<u64, Entry>)> {
 }
 
 pub fn run(wanted: &args::Log, json: bool) -> Result<()> {
+    crate::unlock(&mut Client::connect()?)?;
     if wanted.follow {
         return follow(wanted, json);
     }

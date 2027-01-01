@@ -489,6 +489,7 @@ pub mod tests {
 
     pub fn entry(id: u64, app: &str, host: &str, last: i64) -> Entry {
         Entry {
+            hidden: false,
             id,
             app: App { id: format!("app:{app}"), name: app.into(), icon: None, kind: Kind::App },
             process: String::new(),

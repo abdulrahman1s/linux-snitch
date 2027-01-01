@@ -105,6 +105,13 @@ needs are in `packaging/linux-snitch.modules`.
 `snitchd` asks polkit, never the window. Each new request needs its decision there. Becoming stricter must stay free,
 and only the thread of that connection may wait for the answer. DNS has an action of polkit of its own, for the words of the question. Without polkit it refuses; root is never asked.
 
+**Who contacted what is private.** With `Settings::private` a process has to send `Request::Unlock` first, which asks for the
+password (an action of its own, `.look`) and counts until that process ends, and for `private_minutes` in the same terminal or for our window
+(never for a program without a terminal, or any program could start `snitchctl` and read on). Before, `server.rs` leaves servers and the
+rules of the user out of each answer and event (`Entry::hide`, `State::hide`), and refuses the logs. A new request or event that
+names servers must do the same, and `module.py` tests it. Alerts and notices are not hidden, as they must come at once. The widget never
+unlocks. Nobody is asked while the window is in the background.
+
 **Groups of rules come from strangers.** They only decide where no rule and no block list does, may allow or ask
 only if the user said so, and never concern loopback. What a file says that we cannot express exactly is skipped and
 counted, never widened. Their files are limited, as evaluating them must stay quick.

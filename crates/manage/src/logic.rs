@@ -625,6 +625,7 @@ pub(crate) mod tests {
     pub(crate) fn entry(host: Option<&str>, address: &str) -> Entry {
         let app = App { id: "app:x".into(), name: "X".into(), icon: None, kind: Kind::App };
         Entry {
+            hidden: false,
             id: 1,
             app,
             process: "x".into(),

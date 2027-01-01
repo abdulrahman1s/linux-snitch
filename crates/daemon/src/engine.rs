@@ -940,6 +940,7 @@ impl Engine {
         let Identity { app, process: program, via } = &process.identity;
         let time = now();
         let mut entry = Entry {
+            hidden: false,
             id: self.next_entry,
             app: app.clone(),
             process: program.clone(),
@@ -1193,6 +1194,7 @@ impl Engine {
 
     fn state(&self) -> State {
         State {
+            locked: false,
             version: env!("CARGO_PKG_VERSION").into(),
             mode: self.mode(),
             settings: self.saved.settings.clone(),
@@ -1286,6 +1288,8 @@ impl Engine {
             }
             Request::Pause(minutes) => self.pause(minutes)?,
             Request::Resume => self.resume(),
+            // The threads of the clients know who may see what.
+            Request::Unlock => {}
             Request::SetProfile(name) => {
                 let known = |name: &String| self.saved.profiles.iter().any(|p| p.name == *name);
                 ensure!(name.as_ref().is_none_or(known), "there is no such profile");

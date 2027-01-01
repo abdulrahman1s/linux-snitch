@@ -365,6 +365,7 @@ impl World {
         let network = |id: &str, name: &str| Network { id: id.into(), name: name.into() };
         let home = network("02:00:5e:00:53:01", "Home (192.0.2.1)");
         let state = State {
+            locked: false,
             version: env!("CARGO_PKG_VERSION").into(),
             mode: Mode::Alert,
             settings: Settings { mode: Mode::Alert, home: Some(HOME), ..Settings::default() },
@@ -1020,6 +1021,8 @@ impl World {
                 self.state.paused_until = Some(now + i64::from(minutes) * 60);
             }
             Request::Resume => self.state.paused_until = None,
+            // All of it is invented.
+            Request::Unlock => {}
             Request::SetProfile(name) => {
                 let known = |name: &String| self.state.profiles.iter().any(|p| p.name == *name);
                 if !name.as_ref().is_none_or(known) {
@@ -1136,6 +1139,7 @@ fn entry(at: usize, app: usize, place: usize, port: u16, protocol: Protocol, now
     let block = [[192, 0, 2], [198, 51, 100], [203, 0, 113]][place % 3];
     let address = [block[0], block[1], block[2], 1 + (at * 4 % 250) as u8];
     Entry {
+        hidden: false,
         id: at as u64 + 1,
         app: App {
             id: id.into(),

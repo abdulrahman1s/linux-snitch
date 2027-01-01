@@ -543,6 +543,7 @@ fn nasty() -> Entry {
     let mut app = App::unknown();
     (app.id, app.name) = (format!("command:/tmp/{NASTY}"), NASTY.repeat(50));
     Entry {
+        hidden: false,
         id: 1,
         app,
         process: NASTY.into(),

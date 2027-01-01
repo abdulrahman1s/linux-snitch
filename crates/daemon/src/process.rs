@@ -87,6 +87,18 @@ pub fn started(pid: u32) -> Option<u64> {
     stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()
 }
 
+/// The first process of the terminal it runs in, if it does.
+pub fn terminal(pid: u32) -> Option<u32> {
+    let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    terminal_in(&stat)
+}
+
+fn terminal_in(stat: &str) -> Option<u32> {
+    let mut fields = stat.rsplit_once(')')?.1.split_whitespace().skip(3);
+    let (session, terminal) = (fields.next()?, fields.next()?);
+    (terminal != "0").then(|| session.parse().ok())?
+}
+
 fn user(pid: u32) -> u32 {
     fs::metadata(format!("/proc/{pid}")).map_or(u32::MAX, |data| data.uid())
 }
@@ -421,6 +433,14 @@ mod tests {
         let line = "  0: 0100007F:14EA 00000000:0000 0A 00000000:00000000 00:00000000 00000000   100        0 27911 1";
         assert_eq!(socket_line(line, TCP), Some((5354, 27911, true)));
         assert_eq!(socket_line("sl local", TCP), None);
+    }
+
+    #[test]
+    fn terminals() {
+        let stat = |terminal| format!("9 (a) b) S 8 9 7 {terminal} 9 4194304");
+        assert_eq!(terminal_in(&stat(34816)), Some(7));
+        assert_eq!(terminal_in(&stat(0)), None);
+        assert_eq!(terminal_in("9 (a) S"), None);
     }
 
     #[test]

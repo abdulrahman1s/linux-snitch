@@ -318,6 +318,10 @@ settings-longitude = Longitude (east is positive)
 settings-error-degrees = Enter a number from -{ $limit } to { $limit }.
 settings-icons = Icons of sites
 settings-icons-about = Gets them from the sites themselves, and only from those that were allowed. No other service learns about it.
+settings-private = Keep the history private
+settings-private-about = Each program needs your password to see which servers were contacted. Without this, any program you run could read it.
+settings-private-minutes = Ask again after
+settings-private-minutes-about = Minutes in which the password is not asked again in the same terminal, or when you open this window again. 0 asks each time.
 
 backup-title = Backup
 backup-about = Rules, block lists, profiles and settings in one file. It tells which apps you use and which servers they contact, so keep it private. The history is not in it.

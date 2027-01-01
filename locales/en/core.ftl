@@ -38,6 +38,8 @@ problem-names = The names that systemd-resolved looks up are not available.
 problem-password-refused = The password was not entered, so nothing was changed.
 problem-password-nowhere = This needs your password, but nothing here can ask for it. Use sudo with snitchctl.
 problem-password-missing = This needs your password, but polkit is not installed or does not work.
+problem-locked = Which servers your apps connected to is only shown after you enter your password.
+server-hidden = hidden server
 
 # Why there are rules that nobody made.
 factory-kernel = The kernel itself, such as WireGuard

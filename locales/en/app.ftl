@@ -179,6 +179,10 @@ offline-forbidden-text = Only members of the group linux-snitch may see and chan
 offline-version = The Service Has Another Version
 offline-version-text = Linux Snitch was updated, but the service still runs as it was. Restart it with “systemctl restart linux-snitch”.
 
+locked = Which servers were contacted is private
+locked-about = Enter your password to see it. This keeps other programs from reading what you use the internet for. Questions about new connections appear without it.
+locked-show = Show connections
+
 # The command line
 option-unknown = unknown option { $option } (see --help)
 option-value = { $option } needs a value

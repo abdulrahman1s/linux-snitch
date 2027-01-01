@@ -57,6 +57,9 @@ pub struct Window {
 
     outer: gtk::Stack,
     offline: adw::StatusPage,
+    locked: adw::StatusPage,
+    /// The password is asked for, or was not entered since the window was opened.
+    asked_unlock: Cell<bool>,
     toasts: adw::ToastOverlay,
     banner: adw::Banner,
     paused: PauseBar,
@@ -172,6 +175,12 @@ impl Window {
                     .transition_type(gtk::StackTransitionType::Crossfade)
                     .build(),
                 offline: adw::StatusPage::builder().icon_name("snitch-offline-symbolic").build(),
+                locked: adw::StatusPage::builder()
+                    .icon_name("snitch-dns-symbolic")
+                    .title(tr!("locked"))
+                    .description(tr!("locked-about"))
+                    .build(),
+                asked_unlock: Cell::new(false),
                 toasts: adw::ToastOverlay::new(),
                 banner: adw::Banner::new(""),
                 paused: PauseBar::new(),
@@ -382,6 +391,30 @@ impl Window {
         self.outer.add_named(&gtk::Box::default(), Some("waiting"));
         self.outer.add_named(&main, Some("main"));
         self.outer.add_named(&gone, Some("offline"));
+        let unlock = gtk::Button::builder()
+            .label(tr!("locked-show"))
+            .halign(gtk::Align::Center)
+            .css_classes(["suggested-action"])
+            .build();
+        unlock.connect_clicked(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| window.unlock()
+        ));
+        self.locked.set_child(Some(&unlock));
+        let closed = adw::ToolbarView::builder().content(&self.locked).build();
+        closed.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
+        self.outer.add_named(&closed, Some("locked"));
+        // In the background nobody has asked to see anything.
+        self.window.connect_show(glib::clone!(
+            #[weak(rename_to = window)]
+            self,
+            move |_| {
+                if window.is_locked() {
+                    window.unlock();
+                }
+            }
+        ));
         self.toasts.set_child(Some(&self.outer));
         self.window.set_content(Some(&self.toasts));
 
@@ -856,6 +889,14 @@ impl Window {
 
     fn event(self: &Rc<Self>, event: Event) {
         match event {
+            Event::State(state) if state.locked => {
+                self.show_state(*state);
+                self.loaded.set(false);
+                self.outer.set_visible_child_name("locked");
+                if self.window.is_visible() && !self.asked_unlock.get() {
+                    self.unlock();
+                }
+            }
             Event::State(state) => {
                 let first = !self.loaded.get();
                 self.show_state(*state);
@@ -916,6 +957,31 @@ impl Window {
                 self.refresh();
             }
         }
+    }
+
+    fn is_locked(&self) -> bool {
+        self.state.borrow().as_ref().is_some_and(|state| state.locked)
+    }
+
+    /// Lets the service ask for the password, which it does once for as long as we run.
+    fn unlock(self: &Rc<Self>) {
+        self.asked_unlock.set(true);
+        let this = Rc::downgrade(self);
+        let done = move |reply: Result<Reply, String>| {
+            let Some(window) = this.upgrade() else { return };
+            if let Err(problem) = reply {
+                return window.complain(&problem);
+            }
+            window.asked_unlock.set(false);
+            let this = Rc::downgrade(&window);
+            let all = move |reply| {
+                if let (Some(window), Ok(Reply::State(state))) = (this.upgrade(), reply) {
+                    window.event(Event::State(state));
+                }
+            };
+            window.connection.send(Request::State, Box::new(all));
+        };
+        self.connection.send(Request::Unlock, Box::new(done));
     }
 
     fn show_state(&self, state: State) {

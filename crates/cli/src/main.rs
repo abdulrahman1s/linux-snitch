@@ -146,8 +146,27 @@ fn serve_demo() -> Result<()> {
     demo::serve(&path).with_context(|| path.display().to_string())
 }
 
+/// For what shows servers or rules. The service asks for the password, once for this process.
+fn unlock(client: &mut Client) -> Result<()> {
+    if !client.state()?.locked {
+        return Ok(());
+    }
+    let _prompt = if std::io::stdin().is_terminal() { Prompt::start() } else { None };
+    client.request(&Request::Unlock)?;
+    Ok(())
+}
+
 fn ask(command: &Command, json: bool) -> Result<()> {
     let mut client = Client::connect()?;
+    if matches!(
+        command,
+        Command::Connections { .. }
+            | Command::Backup(_)
+            | Command::Dns(dns::Dns::Log)
+            | Command::Rules(Rules::List | Rules::Check | Rules::Export | Rules::Enable(..))
+    ) {
+        unlock(&mut client)?;
+    }
     match command {
         Command::Status => {
             let state = client.state()?;
@@ -273,9 +292,15 @@ fn remote(entry: &Entry, scope: Scope) -> Remote {
     }
 }
 
+/// The rules may be hidden from us, and then only the service knows.
+fn needs_password(client: &mut Client, request: &Request) -> Result<bool> {
+    let state = client.state()?;
+    Ok(state.locked || request.needs_password(&state))
+}
+
 /// For requests that are answered only with yes or no.
 fn change(client: &mut Client, request: &Request, json: bool) -> Result<()> {
-    let asks = std::io::stdin().is_terminal() && request.needs_password(&client.state()?);
+    let asks = std::io::stdin().is_terminal() && needs_password(client, request)?;
     let _prompt = if asks { Prompt::start() } else { None };
     let id = match client.request(request)? {
         Reply::Rule(id) => Some(id),
@@ -452,6 +477,7 @@ fn limits(client: &mut Client, command: &Limits, json: bool) -> Result<()> {
 /// A line for each connection, as it is made or denied.
 fn watch(alerts: bool) -> Result<()> {
     let mut client = Client::connect()?;
+    unlock(&mut client)?;
     let known = entries(&mut client)?;
     let mut counts: HashMap<u64, (u64, u64)> =
         known.iter().map(|entry| (entry.id, (entry.allowed, entry.denied))).collect();

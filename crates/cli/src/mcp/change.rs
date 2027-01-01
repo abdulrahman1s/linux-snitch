@@ -84,7 +84,7 @@ pub fn add_rule(given: Value) -> Result<Value> {
     );
     let minutes = new.minutes.unwrap_or(1);
     ensure!((1..=527_040).contains(&minutes), "wrong arguments: minutes is at most a year");
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     let state = client.state()?;
     let mut rule = Rule {
         action: new.action,
@@ -134,7 +134,7 @@ struct Switch {
 
 pub fn set_rule_enabled(given: Value) -> Result<Value> {
     let Switch { id, enabled } = arguments(given)?;
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     let rule = Rule { enabled, ..find_rule(client.state()?, id)? };
     send(&mut client, &Request::SaveRule(Box::new(rule)))?;
     Ok(json!({ "rule": read::rule(&find_rule(client.state()?, id)?) }))
@@ -148,7 +148,7 @@ struct Id {
 
 pub fn delete_rule(given: Value) -> Result<Value> {
     let Id { id } = arguments(given)?;
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     let rule = find_rule(client.state()?, id)?;
     send(&mut client, &Request::DeleteRule(id))?;
     Ok(json!({ "deleted": read::rule(&rule) }))
@@ -168,7 +168,7 @@ struct NewMode {
 
 pub fn set_mode(given: Value) -> Result<Value> {
     let NewMode { mode } = arguments(given)?;
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     send(&mut client, &Request::SetMode(mode))?;
     now_active(&mut client)
 }
@@ -181,7 +181,7 @@ struct NewProfile {
 
 pub fn set_profile(given: Value) -> Result<Value> {
     let NewProfile { profile: name } = arguments(given)?;
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     let name = if name == "none" { None } else { Some(profile(&client.state()?, &name)?) };
     send(&mut client, &Request::SetProfile(name))?;
     now_active(&mut client)
@@ -189,7 +189,7 @@ pub fn set_profile(given: Value) -> Result<Value> {
 
 pub fn set_list_enabled(given: Value) -> Result<Value> {
     let Switch { id, enabled } = arguments(given)?;
-    let mut client = Client::connect()?;
+    let mut client = read::client()?;
     let find = |client: &mut Client| -> Result<ListInfo> {
         let list = client.state()?.lists.into_iter().find(|list| list.id == id);
         list.with_context(|| tr!("cli-no-such-list"))

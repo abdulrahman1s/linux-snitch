@@ -45,6 +45,8 @@ problem-names = الأسماء التي يبحث عنها systemd-resolved غي�
 problem-password-refused = لم تُدخَل كلمة المرور، لذا لم يتغيّر شيء.
 problem-password-nowhere = يتطلب هذا كلمة المرور، ولا شيء هنا يستطيع طلبها. استخدم sudo مع snitchctl.
 problem-password-missing = يتطلب هذا كلمة المرور، لكن polkit غير مثبّت أو لا يعمل.
+problem-locked = لا تظهر الخوادم التي اتصلت بها تطبيقاتك إلا بعد إدخال كلمة المرور.
+server-hidden = خادم مخفي
 
 factory-kernel = النواة نفسها، مثل WireGuard
 factory-icmp = أوامر ping ورسائل الشبكة

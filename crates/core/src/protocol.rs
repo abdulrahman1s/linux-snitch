@@ -9,9 +9,10 @@ use crate::group::{Group, Skip};
 use crate::identity::App;
 use crate::limits::{self, Limit, Usage};
 use crate::log::Line;
-use crate::net::{Direction, Protocol};
+use crate::net::{Direction, Protocol, Zone, zone};
 use crate::notice::{NewApp, Notice};
 use crate::rules::{Action, Lifetime, Remote, Rule, Source};
+use crate::tr;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::net::IpAddr;
@@ -95,6 +96,9 @@ pub struct Entry {
     pub decision: Option<(Action, Source)>,
     /// The mode decided, and nobody has made a rule since.
     pub unconfirmed: bool,
+    /// The server is left out, see [`Request::Unlock`].
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
 }
 
 fn is_zero(number: &i64) -> bool {
@@ -104,12 +108,27 @@ fn is_zero(number: &i64) -> bool {
 impl Entry {
     /// The name, or the address if there is none.
     pub fn server(&self) -> String {
+        if self.hidden {
+            return tr!("server-hidden");
+        }
         self.host.clone().unwrap_or_else(|| self.address.to_string())
     }
     pub fn domain(&self) -> String {
+        if self.hidden {
+            return tr!("server-hidden");
+        }
         self.host
             .as_deref()
             .map_or_else(|| self.address.to_string(), |h| crate::net::registered_domain(h).into())
+    }
+}
+
+impl Entry {
+    /// Leaves out the server. Only the kind of its network stays.
+    pub fn hide(&mut self) {
+        let internet = zone(self.address) == Zone::Internet;
+        self.address = if internet { [192, 0, 2, 1] } else { [0, 0, 0, 0] }.into();
+        (self.host, self.place, self.hidden) = (None, None, true);
     }
 }
 
@@ -257,6 +276,12 @@ pub struct Settings {
     pub confirm: Confirm,
     /// Tell the user about apps that connect for the first time, unless they are asked anyway.
     pub new_apps: bool,
+    /// Programs have to ask the user for the password before they learn which servers were
+    /// contacted. Otherwise every one of them could read what a browser was used for.
+    pub private: bool,
+    /// For how many minutes the password is not asked again in the same terminal, or when the
+    /// window is opened again. Zero asks each time.
+    pub private_minutes: u32,
 }
 
 impl Default for Settings {
@@ -271,6 +296,8 @@ impl Default for Settings {
             site_icons: true,
             confirm: Confirm::default(),
             new_apps: true,
+            private: true,
+            private_minutes: 15,
         }
     }
 }
@@ -300,9 +327,18 @@ pub struct State {
     /// Encrypted DNS. How it does is not in here: see [`DnsRequest::Status`].
     #[serde(default)]
     pub dns: DnsSettings,
+    /// This client has to send [`Request::Unlock`] to see servers and the rules of the user.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub locked: bool,
 }
 
 impl State {
+    /// Leaves out the rules of the user: after some days of alerts they name most servers.
+    pub fn hide(&mut self) {
+        self.rules.retain(|rule| !rule.editable());
+        self.locked = true;
+    }
+
     /// From an [`Event::Tick`].
     pub fn set_used(&mut self, limits: &[(u64, u64)]) {
         for usage in &mut self.limits {
@@ -316,6 +352,9 @@ impl State {
 #[serde(rename_all = "kebab-case")]
 pub enum Request {
     State,
+    /// Show this process the servers, too, after the user has entered the password. That
+    /// counts for all its connections, until it ends.
+    Unlock,
     Entries,
     /// Events from now on. With `alerts` this client shows alerts to the user, so there
     /// is someone to wait for.
@@ -376,6 +415,7 @@ impl Request {
     pub fn needs_password(&self, state: &State) -> bool {
         let sensitive = match self {
             Self::State
+            | Self::Unlock // It asks another question.
             | Self::Entries
             | Self::Watch { .. }
             | Self::Traffic(_)
@@ -400,11 +440,17 @@ impl Request {
             Self::SetMode(mode) => strictness(*mode) < strictness(state.settings.mode),
             Self::SetSettings(new) => {
                 let old = &state.settings;
+                let looser = !new.private || new.private_minutes > old.private_minutes;
+                if old.private && looser {
+                    return true;
+                }
                 let harmless = Settings {
                     alert_seconds: old.alert_seconds,
                     home: old.home,
                     site_icons: old.site_icons,
                     new_apps: old.new_apps,
+                    private: old.private,
+                    private_minutes: old.private_minutes,
                     ..new.clone()
                 };
                 harmless != *old
@@ -557,6 +603,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn nothing_names_a_hidden_server() {
+        let entry = crate::demo::entries().into_iter().find(|entry| entry.host.is_some());
+        let mut entry = Entry { address: [93, 184, 215, 14].into(), ..entry.unwrap() };
+        let before = entry.clone();
+        entry.hide();
+        let text = serde_json::to_string(&entry).unwrap();
+        for secret in [before.host.unwrap(), before.address.to_string()] {
+            assert!(!text.contains(&secret), "{text}");
+        }
+        assert_eq!((entry.place.is_none(), zone(entry.address)), (true, zone(before.address)));
+        assert_eq!((entry.server(), entry.sent), (tr!("server-hidden"), before.sent));
+    }
+
+    #[test]
     fn only_what_lets_through_needs_a_password() {
         let rule = |id, action| Rule { id, action, ..Rule::default() };
         let (deny, allow) = (rule(1, Action::Deny), rule(2, Action::Allow));
@@ -640,6 +700,13 @@ mod tests {
         assert!(answer.needs_password(&state));
         state.settings.confirm = Confirm::Never;
         assert!(!asked.iter().any(|request| request.needs_password(&state)));
+        // Whatever else is free, no program may open the history for itself.
+        let open = |settings: &mut Settings| settings.private = false;
+        assert!(set(open).needs_password(&state));
+        assert!(set(|settings| settings.private_minutes += 1).needs_password(&state));
+        assert!(!set(|settings| settings.private_minutes = 0).needs_password(&state));
+        state.settings.private = false;
+        assert!(!set(|_| {}).needs_password(&state));
     }
 
     #[test]

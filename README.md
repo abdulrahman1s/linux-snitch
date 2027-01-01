@@ -259,6 +259,7 @@ Most others want this in their configuration:
 What the assistant reads is sent to its provider, **including which apps and servers you use**. Without an assistant, none
 of this happens. To try it with invented data first, add `--demo` after `mcp`.
 
+Your password is asked once each time the assistant starts, as it reads which servers were contacted.
 It can only look. With `snitchctl mcp --changes` it can also add, switch and delete rules, and switch the mode, profiles and
 lists. Your password is still needed to let more through, unless you turned that off; once you typed it, you may not be
 asked again for a few minutes. Denying needs none. It has no way to answer a question for you or to change the settings.
@@ -287,6 +288,14 @@ and encrypted DNS 12 MB more if you turn it on.
 
 **What if it crashes?** Then everything is allowed, and the service starts again. If it hangs, new connections wait for
 about 10 seconds until it is restarted.
+
+**Can other programs read where I was?** Not without your password. Which servers were contacted tells a lot about you, so
+each program has to ask for it once before it learns them: the window when you open it, `snitchctl`, an assistant when it
+starts. After that you are not asked again for 15 minutes in the same terminal, or if you open the window again; the settings
+can make that longer, or ask each time. The file with the history belongs to the system, and no program of yours can open it. It is not encrypted by us: turn on
+encryption of the disk against somebody who takes your computer. The names of your apps, how much they use, and questions about new
+connections are shown without the password, so that the widget and alerts work. Your browser keeps a history of its own, which
+we cannot protect. *Keep the history private* in the settings turns this off.
 
 **Why does it ask for my password?** So that a program cannot quietly allow itself. You need it to let more through:
 to allow something, delete a block, pause, change the mode to a looser one, or change anything about DNS. Denying needs none, and neither does answering a

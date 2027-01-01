@@ -46,6 +46,8 @@ pub struct Inner {
     incoming: adw::SwitchRow,
     new_apps: adw::SwitchRow,
     confirm: adw::ComboRow,
+    private: adw::SwitchRow,
+    minutes: adw::SpinRow,
     icons: adw::SwitchRow,
     days: adw::SpinRow,
     by_hand: adw::SwitchRow,
@@ -116,6 +118,16 @@ impl Inner {
             .title(tr!("settings-icons"))
             .subtitle(tr!("settings-icons-about"))
             .build();
+        let private = adw::SwitchRow::builder()
+            .title(tr!("settings-private"))
+            .subtitle(tr!("settings-private-about"))
+            .build();
+        history.add(&private);
+        let minutes = adw::SpinRow::with_range(0.0, 480.0, 5.0);
+        minutes.set_title(&tr!("settings-private-minutes"));
+        minutes.set_subtitle(&tr!("settings-private-minutes-about"));
+        private.bind_property("active", &minutes, "sensitive").sync_create().build();
+        history.add(&minutes);
         history.add(&icons);
 
         let home = ui::group(&tr!("settings-home"), Some(&tr!("settings-home-about")));
@@ -146,6 +158,8 @@ impl Inner {
             incoming,
             new_apps,
             confirm,
+            private,
+            minutes,
             icons,
             days,
             by_hand,
@@ -175,7 +189,7 @@ impl Inner {
                 }
             });
         }
-        for row in [&self.seconds, &self.days] {
+        for row in [&self.seconds, &self.days, &self.minutes] {
             let changed = changed.clone();
             row.connect_value_notify(move |_| {
                 let Some(inner) = changed() else { return };
@@ -214,6 +228,15 @@ impl Inner {
             }
         ));
         self.icons.connect_active_notify(glib::clone!(
+            #[strong]
+            changed,
+            move |_| {
+                if let Some(inner) = changed() {
+                    inner.save(inner.form());
+                }
+            }
+        ));
+        self.private.connect_active_notify(glib::clone!(
             #[strong]
             changed,
             move |_| {
@@ -266,6 +289,8 @@ impl Inner {
             new_apps: self.new_apps.is_active(),
             confirm: CONFIRM[self.confirm.selected() as usize].0,
             site_icons: self.icons.is_active(),
+            private: self.private.is_active(),
+            private_minutes: self.minutes.value() as u32,
             keep_days: self.days.value() as u32,
             ..self.state.borrow().settings.clone()
         }
@@ -299,6 +324,7 @@ impl Inner {
         if !self.later.waits() {
             self.seconds.set_value(settings.alert_seconds.into());
             self.days.set_value(settings.keep_days.into());
+            self.minutes.set_value(settings.private_minutes.into());
         }
         let default = DEFAULTS.iter().position(|(action, _)| *action == settings.alert_default);
         self.default.set_selected(default.unwrap_or(0) as u32);
@@ -307,6 +333,7 @@ impl Inner {
         let confirm = CONFIRM.iter().position(|(confirm, _)| *confirm == settings.confirm);
         self.confirm.set_selected(confirm.unwrap_or(1) as u32);
         self.icons.set_active(settings.site_icons);
+        self.private.set_active(settings.private);
         self.by_hand.set_active(settings.home.is_some());
         let before = self.state.borrow().settings.home;
         for (row, value, old) in [
