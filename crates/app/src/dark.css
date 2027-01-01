@@ -1,0 +1,56 @@
+@define-color window_bg_color #2a2a2c;
+@define-color window_fg_color #ffffff;
+@define-color view_bg_color #1f1f21;
+@define-color view_fg_color #ffffff;
+@define-color headerbar_bg_color #2a2a2c;
+@define-color headerbar_fg_color #ffffff;
+@define-color headerbar_backdrop_color #2a2a2c;
+@define-color sidebar_bg_color #2a2a2c;
+@define-color sidebar_fg_color #ffffff;
+@define-color sidebar_backdrop_color #2a2a2c;
+@define-color secondary_sidebar_bg_color #262628;
+@define-color card_bg_color #353538;
+@define-color card_fg_color #ffffff;
+@define-color dialog_bg_color #2e2e31;
+@define-color dialog_fg_color #ffffff;
+@define-color popover_bg_color #38383b;
+@define-color popover_fg_color #ffffff;
+
+window, dialog, popover {
+  --window-bg-color: #2a2a2c;
+  --window-fg-color: rgb(255 255 255 / 92%);
+  --view-bg-color: #1f1f21;
+  --view-fg-color: rgb(255 255 255 / 92%);
+  --headerbar-bg-color: #2a2a2c;
+  --headerbar-fg-color: rgb(255 255 255 / 92%);
+  --headerbar-backdrop-color: #2a2a2c;
+  --sidebar-bg-color: #2a2a2c;
+  --sidebar-fg-color: rgb(255 255 255 / 92%);
+  --card-bg-color: #353538;
+  --card-fg-color: rgb(255 255 255 / 92%);
+  --dialog-bg-color: #2e2e31;
+  --dialog-fg-color: rgb(255 255 255 / 92%);
+  --popover-bg-color: #38383b;
+  --popover-fg-color: rgb(255 255 255 / 92%);
+  --accent-bg-color: #1a7fe8;
+  --accent-fg-color: #ffffff;
+  --accent-color: #6db3ff;
+
+  --snitch-soft: rgb(255 255 255 / 9%);
+  --snitch-softer: rgb(255 255 255 / 5%);
+  --snitch-edge: rgb(255 255 255 / 10%);
+  --snitch-dim: rgb(255 255 255 / 58%);
+  --snitch-off: #58585c;
+  --snitch-off-edge: #66666b;
+  --snitch-off-mark: #c9c9cc;
+  --snitch-up: #ea8bfa;
+  --snitch-up-bg: #4d2f57;
+  --snitch-down: #6db3ff;
+  --snitch-down-bg: #21405f;
+  --snitch-pill-fg: #ffffff;
+  --snitch-glass-up: rgb(122 72 136 / 50%);
+  --snitch-glass-down: rgb(38 92 128 / 60%);
+  --snitch-solid: #262a28;
+  --snitch-denied: #ff8078;
+  --snitch-incoming: #55d0c6;
+}

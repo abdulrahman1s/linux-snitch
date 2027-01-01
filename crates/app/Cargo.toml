@@ -1,0 +1,21 @@
+[package]
+name = "linux-snitch"
+description = "Shows which programs connect to the internet, and asks before they do"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+adw.workspace = true
+anyhow.workspace = true
+gtk.workspace = true
+image.workspace = true
+snitch-core.workspace = true
+snitch-manage.workspace = true
+snitch-map.workspace = true
+ureq.workspace = true
+
+[build-dependencies]
+glib-build-tools.workspace = true

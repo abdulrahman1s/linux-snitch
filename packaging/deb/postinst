@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+	systemd-sysusers linux-snitch.conf
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload
+		systemctl restart systemd-modules-load.service || true
+	fi
+	# It waits until someone turns encrypted DNS on.
+	systemctl enable linux-snitch-dns.service
+	# Only the first time: who turned it off wants it off.
+	if [ -z "$2" ]; then
+		systemctl enable linux-snitch.service
+		systemctl --global enable linux-snitch-alerts.service
+	fi
+	if [ -d /run/systemd/system ] && systemctl is-enabled --quiet linux-snitch.service; then
+		systemctl restart linux-snitch.service || true
+		# Runs only while encrypted DNS is turned on.
+		systemctl try-restart linux-snitch-dns.service || true
+	fi
+	if [ -z "$2" ]; then
+		echo "linux-snitch: to let a user in: sudo usermod -aG linux-snitch USER, then log in again"
+	fi
+fi

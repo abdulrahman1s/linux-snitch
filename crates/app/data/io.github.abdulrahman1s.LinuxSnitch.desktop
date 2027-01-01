@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Linux Snitch
+GenericName=Network Monitor
+GenericName[ar]=مراقب الشبكة
+Comment=See which programs connect to the internet, and decide about it
+Comment[ar]=اعرف أي البرامج تتصل بالإنترنت، وقرّر بشأنها
+Exec=linux-snitch
+Icon=io.github.abdulrahman1s.LinuxSnitch
+Categories=System;Monitor;Security;
+Keywords=firewall;network;connections;traffic;privacy;
+Keywords[ar]=جدار حماية;شبكة;اتصالات;خصوصية;
+StartupNotify=true

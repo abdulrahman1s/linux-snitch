@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs it for main, and again for the new version.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Packages (${{ matrix.platform }})
+    # A pull request from this repository is built for its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu with GTK 4.14 and libadwaita 1.5: what is built there runs on newer ones too.
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - run: sudo packaging/build-dependencies.sh
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: .github/scripts/pack.sh
+      # On ARM this is the only test with a real kernel.
+      - run: .github/scripts/smoke-test.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-snitch-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          overwrite: true

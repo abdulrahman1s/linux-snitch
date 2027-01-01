@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6fed"/>
+      <stop offset="1" stop-color="#123a8c"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="12" width="112" height="112" rx="26" fill="#0b2354"/>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#sea)"/>
+  <g fill="none" stroke="#9cc4ff" stroke-opacity=".35" stroke-width="2">
+    <circle cx="64" cy="64" r="44"/>
+    <ellipse cx="64" cy="64" rx="19" ry="44"/>
+    <path d="M20 64h88M27 41h74M27 87h74"/>
+  </g>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M64 70Q40 62 32 40" stroke="#57e389"/>
+    <path d="M64 70Q86 56 98 42" stroke="#57e389"/>
+    <path d="M64 70Q86 78 93 96" stroke="#ff7b72"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="32" cy="40" r="8"/>
+    <circle cx="98" cy="42" r="8"/>
+    <circle cx="93" cy="96" r="8"/>
+    <circle cx="64" cy="70" r="15"/>
+  </g>
+  <circle cx="32" cy="40" r="4" fill="#26a269"/>
+  <circle cx="98" cy="42" r="4" fill="#26a269"/>
+  <circle cx="93" cy="96" r="4" fill="#e01b24"/>
+  <path d="M56 70q8-9 16 0q-8 9-16 0z" fill="#123a8c"/>
+  <circle cx="64" cy="70" r="3.4" fill="#fff"/>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#shine)"/>
+</svg>

@@ -1,0 +1,56 @@
+@define-color window_bg_color #ececed;
+@define-color window_fg_color rgba(0, 0, 0, 0.85);
+@define-color view_bg_color #f7f7f8;
+@define-color view_fg_color rgba(0, 0, 0, 0.85);
+@define-color headerbar_bg_color #ececed;
+@define-color headerbar_fg_color rgba(0, 0, 0, 0.85);
+@define-color headerbar_backdrop_color #ececed;
+@define-color sidebar_bg_color #ececed;
+@define-color sidebar_fg_color rgba(0, 0, 0, 0.85);
+@define-color sidebar_backdrop_color #ececed;
+@define-color secondary_sidebar_bg_color #f1f1f2;
+@define-color card_bg_color #ffffff;
+@define-color card_fg_color rgba(0, 0, 0, 0.85);
+@define-color dialog_bg_color #f4f4f5;
+@define-color dialog_fg_color rgba(0, 0, 0, 0.85);
+@define-color popover_bg_color #fbfbfc;
+@define-color popover_fg_color rgba(0, 0, 0, 0.85);
+
+window, dialog, popover {
+  --window-bg-color: #ececed;
+  --window-fg-color: rgb(0 0 0 / 85%);
+  --view-bg-color: #f7f7f8;
+  --view-fg-color: rgb(0 0 0 / 85%);
+  --headerbar-bg-color: #ececed;
+  --headerbar-fg-color: rgb(0 0 0 / 85%);
+  --headerbar-backdrop-color: #ececed;
+  --sidebar-bg-color: #ececed;
+  --sidebar-fg-color: rgb(0 0 0 / 85%);
+  --card-bg-color: #ffffff;
+  --card-fg-color: rgb(0 0 0 / 85%);
+  --dialog-bg-color: #f4f4f5;
+  --dialog-fg-color: rgb(0 0 0 / 85%);
+  --popover-bg-color: #fbfbfc;
+  --popover-fg-color: rgb(0 0 0 / 85%);
+  --accent-bg-color: #178cff;
+  --accent-fg-color: #ffffff;
+  --accent-color: #0a6fd6;
+
+  --snitch-soft: rgb(0 0 0 / 7%);
+  --snitch-softer: rgb(0 0 0 / 4%);
+  --snitch-edge: rgb(0 0 0 / 10%);
+  --snitch-dim: rgb(0 0 0 / 55%);
+  --snitch-off: #c7c7c9;
+  --snitch-off-edge: #b9b9bc;
+  --snitch-off-mark: #ffffff;
+  --snitch-up: #dd62f2;
+  --snitch-up-bg: #ecd0f3;
+  --snitch-down: #178cff;
+  --snitch-down-bg: #b9d4f3;
+  --snitch-pill-fg: #26123b;
+  --snitch-glass-up: rgb(226 190 226 / 62%);
+  --snitch-glass-down: rgb(150 206 222 / 70%);
+  --snitch-solid: #f1f6ec;
+  --snitch-denied: #c6281f;
+  --snitch-incoming: #0a7570;
+}

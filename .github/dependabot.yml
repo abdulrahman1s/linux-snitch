@@ -1,0 +1,17 @@
+# Moves the pinned actions and release tools forward, in one pull request each.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # time to notice a bad release
+    commit-message: { prefix: ci }
+    groups:
+      actions: { patterns: ['*'] }
+  - package-ecosystem: npm
+    directory: /.github/release
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # time to notice a bad release
+    commit-message: { prefix: ci }
+    groups:
+      release: { patterns: ['*'] }

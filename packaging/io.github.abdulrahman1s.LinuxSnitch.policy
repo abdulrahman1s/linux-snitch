@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Linux Snitch</vendor>
+  <vendor_url>https://github.com/abdulrahman1s/linux-snitch</vendor_url>
+  <icon_name>io.github.abdulrahman1s.LinuxSnitch</icon_name>
+  <!-- snitchd asks for it, see crates/daemon/src/password.rs. Its own user is enough, and is not asked
+       again for a few minutes. -->
+  <action id="io.github.abdulrahman1s.LinuxSnitch.change">
+    <description>Change what may use the internet</description>
+    <description xml:lang="ar">تغيير ما يُسمح له باستخدام الإنترنت</description>
+    <message>Enter your password to change what Linux Snitch lets through</message>
+    <message xml:lang="ar">أدخل كلمة المرور لتغيير ما يسمح به Linux Snitch</message>
+    <defaults>
+      <allow_any>auth_self</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="io.github.abdulrahman1s.LinuxSnitch.dns">
+    <description>Change who looks up the names of servers (DNS)</description>
+    <description xml:lang="ar">تغيير من يبحث عن أسماء الخوادم (DNS)</description>
+    <message>Enter your password to change the DNS settings of this computer</message>
+    <message xml:lang="ar">أدخل كلمة المرور لتغيير إعدادات DNS في هذا الجهاز</message>
+    <defaults>
+      <allow_any>auth_self</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self_keep</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

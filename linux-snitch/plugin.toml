@@ -1,0 +1,128 @@
+id = "abdulrahman1s/linux-snitch"
+name = "Linux Snitch"
+version = "1.0.0"
+plugin_api = 60
+author = "abdulrahman1s"
+license = "AGPL-3.0-only"
+icon = "shield-check"
+description = "Which programs use the internet, and the questions of linux-snitch."
+dependencies = ["snitchctl"]
+tags = ["network", "security"]
+
+# Reads `snitchctl watch --json` and tells the others.
+[[service]]
+id = "watch"
+entry = "service.luau"
+
+[[widget]]
+id = "traffic"
+entry = "widget.luau"
+
+[[widget.setting]]
+key = "style"
+type = "select"
+label_key = "settings.style.label"
+default = "meter"
+options = [
+  { value = "meter", label_key = "settings.style.meter" },
+  { value = "dots", label_key = "settings.style.dots" },
+  { value = "bars", label_key = "settings.style.bars" },
+  { value = "graph", label_key = "settings.style.graph" },
+  { value = "pills", label_key = "settings.style.pills" },
+  { value = "plain", label_key = "settings.style.plain" },
+]
+
+[[widget.setting]]
+key = "colors"
+type = "select"
+label_key = "settings.colors.label"
+default = "classic"
+options = [
+  { value = "classic", label_key = "settings.colors.classic" },
+  { value = "accent", label_key = "settings.colors.accent" },
+  { value = "mono", label_key = "settings.colors.mono" },
+  { value = "ocean", label_key = "settings.colors.ocean" },
+  { value = "sunset", label_key = "settings.colors.sunset" },
+  { value = "forest", label_key = "settings.colors.forest" },
+  { value = "own", label_key = "settings.colors.own" },
+]
+
+[[widget.setting]]
+key = "color_up"
+type = "color"
+label_key = "settings.color_up.label"
+default = "tertiary"
+visible_when = { key = "colors", values = ["own"] }
+
+[[widget.setting]]
+key = "color_down"
+type = "color"
+label_key = "settings.color_down.label"
+default = "primary"
+visible_when = { key = "colors", values = ["own"] }
+
+[[widget.setting]]
+key = "show"
+type = "select"
+label_key = "settings.show.label"
+default = "both"
+options = [
+  { value = "both", label_key = "settings.show.both" },
+  { value = "down", label_key = "settings.show.down" },
+  { value = "up", label_key = "settings.show.up" },
+  { value = "none", label_key = "settings.show.none" },
+]
+
+[[widget.setting]]
+key = "icon"
+type = "bool"
+label_key = "settings.icon.label"
+description_key = "settings.icon.description"
+default = true
+
+[[widget.setting]]
+key = "glyph"
+type = "glyph"
+label_key = "settings.glyph.label"
+default = "circle-check"
+visible_when = { key = "icon", values = ["true"] }
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 400
+height = "content"
+max_height = 860
+
+[[setting]]
+key = "notify"
+type = "bool"
+label_key = "settings.notify.label"
+description_key = "settings.notify.description"
+default = false
+
+[[setting]]
+key = "answer_for"
+type = "select"
+label_key = "settings.answer_for.label"
+description_key = "settings.answer_for.description"
+default = "forever"
+options = [
+  { value = "once", label_key = "settings.answer_for.once" },
+  { value = "hour", label_key = "settings.answer_for.hour" },
+  { value = "restart", label_key = "settings.answer_for.restart" },
+  { value = "forever", label_key = "settings.answer_for.forever" },
+]
+
+[[setting]]
+key = "command"
+type = "string"
+label_key = "settings.command.label"
+description_key = "settings.command.description"
+default = "snitchctl"
+
+[[setting]]
+key = "window"
+type = "string"
+label_key = "settings.window.label"
+default = "linux-snitch"

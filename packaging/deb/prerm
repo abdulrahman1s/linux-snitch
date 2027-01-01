@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+	[ ! -d /run/systemd/system ] || systemctl stop linux-snitch.service linux-snitch-dns.service || true
+	# Should have happened already, but without it no name would be found.
+	/usr/bin/snitch-dns undo || true
+	systemctl disable linux-snitch.service linux-snitch-dns.service
+	systemctl --global disable linux-snitch-alerts.service
+fi

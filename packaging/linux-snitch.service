@@ -1,0 +1,51 @@
+# For packages of other systems than NixOS, whose unit is in nix/module.nix. The reasons
+# for each line are there.
+[Unit]
+Description=Linux Snitch
+Documentation=https://github.com/abdulrahman1s/linux-snitch
+DefaultDependencies=no
+Requires=sysinit.target
+After=sysinit.target systemd-modules-load.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/snitchd
+ExecStopPost=-/usr/sbin/nft destroy table inet linux_snitch
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=30
+WatchdogSec=10
+Group=linux-snitch
+RuntimeDirectory=linux-snitch
+RuntimeDirectoryMode=0750
+StateDirectory=linux-snitch
+StateDirectoryMode=0700
+UMask=0077
+LimitMEMLOCK=infinity
+Environment=LINUX_SNITCH_GEO=/var/lib/linux-snitch/geo.mmdb
+
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_NET_ADMIN CAP_SYS_PTRACE CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=read-only
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service bpf perf_event_open
+
+[Install]
+WantedBy=multi-user.target

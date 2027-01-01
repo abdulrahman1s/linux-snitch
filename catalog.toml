@@ -1,0 +1,12 @@
+# For Noctalia, which reads this repository as a source of plugins.
+[[plugin]]
+id = "abdulrahman1s/linux-snitch"
+name = "Linux Snitch"
+version = "1.0.0"
+author = "abdulrahman1s"
+license = "AGPL-3.0-only"
+icon = "shield-check"
+description = "Which programs use the internet, and the questions of linux-snitch."
+plugin_api = 60
+tags = ["network", "security"]
+dependencies = ["snitchctl"]

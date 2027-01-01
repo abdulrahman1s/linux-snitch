@@ -1,0 +1,112 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+# One after the other: the next would release the same commits again.
+concurrency:
+  group: release
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  # Before a version is given out: it has to build everywhere.
+  build:
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: [check, build]
+    # Not in forks.
+    if: github.repository == 'abdulrahman1s/linux-snitch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.release.outputs.tag }} # empty if nothing changed for users
+    permissions:
+      contents: write # the release, its tag and the commit with the changelog
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all commits since the last release
+      # Without a tag to start from, it would call the first release 1.0.0.
+      - run: |
+          if [ -z "$(git tag --list 'v*')" ]; then
+            echo "::error::No version is tagged yet. Tag the commit to count from: git tag v0.0.0 <commit> && git push origin v0.0.0"
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26 # what semantic-release needs
+          cache: npm
+          cache-dependency-path: .github/release/package-lock.json
+      - run: npm ci --prefix .github/release --ignore-scripts --no-audit --no-fund
+      - id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/release/node_modules/.bin/semantic-release
+
+  files:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.release.outputs.tag }}
+
+  # Optional: a model writes a short summary above the list of changes. Off until
+  # the secret and the two variables exist, and a failure never stops a release.
+  summary:
+    needs: release
+    if: needs.release.outputs.tag != '' && vars.RELEASE_NOTES_MODEL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+    outputs:
+      text: ${{ steps.summary.outputs.text }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: summary
+        timeout-minutes: 5
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+          RELEASE_NOTES_API_KEY: ${{ secrets.RELEASE_NOTES_API_KEY }}
+          RELEASE_NOTES_URL: ${{ vars.RELEASE_NOTES_URL }}
+          RELEASE_NOTES_MODEL: ${{ vars.RELEASE_NOTES_MODEL }}
+        run: python3 .github/scripts/summarize-release.py
+
+  publish:
+    needs: [release, files, summary]
+    # Whatever became of the summary.
+    if: ${{ !cancelled() && needs.files.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release.outputs.tag }}
+          SUMMARY: ${{ needs.summary.outputs.text }}
+        run: |
+          (cd out && sha256sum --check ./*.sha256)
+          gh release upload "$TAG" out/* --clobber
+          if [ -n "$SUMMARY" ]; then
+            {
+              notes=$(gh release view "$TAG" --json body --jq .body) &&
+                printf '%s\n\n%s\n' "$SUMMARY" "$notes" > notes.md &&
+                gh release edit "$TAG" --notes-file notes.md
+            } || echo "::warning::The summary was not added"
+          fi
+          gh release edit "$TAG" --draft=false --latest

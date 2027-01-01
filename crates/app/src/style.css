@@ -1,0 +1,181 @@
+window.snitch {
+  background: var(--window-bg-color);
+  color: var(--window-fg-color);
+  font-size: 13px;
+}
+window.snitch .dim { color: var(--snitch-dim); }
+
+/* The left side */
+.side { background: var(--sidebar-bg-color); }
+.side > .toolbar { padding: 8px 10px 4px 10px; background: none; }
+.side > .toolbar button { min-width: 26px; min-height: 26px; padding: 0; border-radius: 7px; }
+.side > .toolbar button image { -gtk-icon-size: 15px; }
+.side > .toolbar button:checked { background: var(--snitch-soft); }
+.side > .toolbar menubutton.mode-alert image { color: var(--snitch-down); }
+.side > .toolbar menubutton.mode-silent-deny image { color: #e5372d; }
+.side > .toolbar menubutton.paused image { color: #e08a00; }
+.side > .toolbar menubutton.mode-silent-allow image { color: var(--snitch-dim); }
+
+.search {
+  margin: 4px 8px;
+  padding: 0 3px 0 9px;
+  min-height: 28px;
+  border-radius: 14px;
+  background: var(--snitch-soft);
+  box-shadow: inset 0 0 0 1px var(--snitch-edge);
+}
+.search:dir(rtl) { padding: 0 9px 0 3px; }
+.search:focus-within { box-shadow: inset 0 0 0 2px var(--accent-bg-color); }
+.search > image { color: var(--snitch-dim); }
+.search text { background: none; box-shadow: none; outline: none; min-height: 24px; }
+.search separator { margin: 6px 1px; background: var(--snitch-edge); min-width: 1px; }
+.search button { min-width: 26px; min-height: 22px; padding: 0; border-radius: 11px; }
+.search button image { -gtk-icon-size: 14px; }
+.search button:checked, .search menubutton.on button { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+
+.tokens { margin: 1px 8px 3px 8px; }
+.tokens flowboxchild { padding: 0; min-width: 0; min-height: 0; background: none; }
+.token { border-radius: 11px; padding: 1px; background: var(--accent-bg-color); color: var(--accent-fg-color); font-size: 12px; }
+.token > label { margin: 0 2px 0 5px; }
+.token button { min-height: 20px; min-width: 16px; padding: 0 4px; border-radius: 10px; color: inherit; }
+.token button image { -gtk-icon-size: 9px; }
+.token .scope > button { padding: 0 5px; background: alpha(var(--accent-fg-color), 0.2); }
+.token .scope > button:hover, .token .scope > button:checked { background: alpha(var(--accent-fg-color), 0.32); }
+.token .scope > button image { -gtk-icon-size: 13px; }
+.token .scope > button arrow { -gtk-icon-size: 9px; min-width: 9px; }
+.search button.clear { color: var(--accent-bg-color); }
+
+/* What could be meant, above the list */
+.hints {
+  margin: 2px 8px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--popover-bg-color);
+  box-shadow: 0 0 0 1px var(--snitch-edge), 0 4px 14px alpha(black, 0.22);
+}
+.hints > row { padding: 4px 7px; border-radius: 7px; background: none; }
+.hints > row:hover { background: var(--snitch-soft); }
+.hints > row:selected { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.hints > row:selected .dim { color: inherit; opacity: 0.8; }
+.hints > row image { -gtk-icon-size: 16px; }
+.hints > row .dim { font-size: 11px; }
+
+/* The list */
+listview.connections { background: none; padding: 2px 0; }
+listview.connections > row {
+  padding: 0 9px 0 9px;
+  margin: 0;
+  min-height: 25px;
+  border-radius: 0;
+  background: none;
+  outline-offset: -2px;
+}
+listview.connections > row:hover { background: var(--snitch-softer); }
+listview.connections > row:selected { background: color-mix(in srgb, var(--accent-bg-color) 24%, transparent); color: inherit; }
+.connection { border-bottom: 1px solid color-mix(in srgb, var(--snitch-edge) 60%, transparent); min-height: 24px; transition: background 500ms; }
+.connection.flash { background: rgb(255 69 58 / 45%); transition: none; }
+.connection .title { font-weight: 500; }
+.connection.inner .title { font-weight: normal; font-size: 12px; }
+.connection.inner image { color: var(--snitch-dim); }
+.connection .arrow { min-width: 14px; min-height: 18px; padding: 0; margin: 0; background: none; color: var(--snitch-dim); }
+.connection .arrow image { -gtk-icon-size: 12px; }
+.badge { font-size: 9px; font-weight: 600; padding: 0 5px; border-radius: 6px; color: var(--snitch-dim); box-shadow: inset 0 0 0 1px var(--snitch-off-edge); }
+
+.verdict { border-radius: 4px; margin-left: 4px; margin-right: 2px; box-shadow: inset 0 0 0 1px var(--snitch-off-edge); }
+.verdict button {
+  min-width: 15px; min-height: 16px; padding: 0; margin: 0; border-radius: 0;
+  background: none; box-shadow: none; border: none; color: transparent;
+}
+.verdict button image { -gtk-icon-size: 10px; }
+.verdict button:first-child:dir(ltr), .verdict button:last-child:dir(rtl) { border-radius: 4px 0 0 4px; }
+.verdict button:last-child:dir(ltr), .verdict button:first-child:dir(rtl) { border-radius: 0 4px 4px 0; }
+.verdict:hover button { color: var(--snitch-dim); }
+.verdict.faint-deny .deny, .verdict.faint-allow .allow { background: var(--snitch-off); color: var(--snitch-off-mark); }
+.verdict.unconfirmed { box-shadow: inset 0 0 0 1px var(--accent-bg-color); }
+.verdict.unconfirmed.faint-deny .deny, .verdict.unconfirmed.faint-allow .allow { background: color-mix(in srgb, var(--accent-bg-color) 55%, var(--snitch-off)); color: #ffffff; }
+.verdict.denied { box-shadow: inset 0 0 0 1px #e5372d; }
+.verdict.denied .deny { background: #f0443a; color: #ffffff; }
+.verdict.allowed { box-shadow: inset 0 0 0 1px #3fb50f; }
+.verdict.allowed .allow { background: #4cc417; color: #ffffff; }
+.verdict .deny:hover { background: #f0443a; color: #ffffff; }
+.verdict .allow:hover { background: #4cc417; color: #ffffff; }
+
+/* Below the list */
+.below { border-top: 1px solid var(--snitch-edge); padding: 6px 6px 8px 6px; }
+.pill {
+  min-height: 22px; padding: 0 8px; border-radius: 6px; border: none; box-shadow: none;
+  color: var(--snitch-pill-fg); font-weight: 600; font-size: 12px;
+}
+.pill.up { background: var(--snitch-up-bg); }
+.pill.down { background: var(--snitch-down-bg); }
+.pill.up image, .pill.up .what { color: var(--snitch-up); }
+.pill.down image, .pill.down .what { color: var(--snitch-down); }
+.pill .what { font-weight: normal; font-size: 11px; }
+.pill image { -gtk-icon-size: 12px; }
+chart { margin: 2px 0; }
+.controls > * { background: var(--snitch-soft); border-radius: 11px; }
+.controls button { min-width: 26px; min-height: 22px; padding: 0; border-radius: 11px; }
+.controls button image { -gtk-icon-size: 13px; }
+.controls label { font-size: 11px; }
+
+/* Over the pages, during a pause */
+.pause { padding: 7px 12px; background: color-mix(in srgb, #e08a00 16%, var(--window-bg-color)); border-bottom: 1px solid var(--snitch-edge); }
+.pause > image { color: #e08a00; -gtk-icon-size: 20px; }
+.pause .title { font-weight: 600; }
+.pause .about { font-size: 11px; color: var(--snitch-dim); }
+.pause button { min-height: 24px; padding: 0 12px; border-radius: 7px; font-size: 12px; }
+
+/* The log */
+.log-page { background: var(--view-bg-color); }
+.log-head { padding: 10px 14px 8px 14px; border-bottom: 1px solid var(--snitch-edge); }
+.log-head .headline { font-size: 16px; font-weight: 700; }
+.log-head .subline { font-size: 11px; color: var(--snitch-dim); }
+.log-head button { min-width: 20px; min-height: 20px; padding: 0; border-radius: 10px; }
+listview.log { background: none; padding: 4px 0 10px 0; }
+listview.log > row { padding: 0 14px; margin: 0; min-height: 23px; border-radius: 0; background: none; outline-offset: -2px; }
+listview.log > row:hover { background: var(--snitch-softer); }
+listview.log > row:selected { background: color-mix(in srgb, var(--accent-bg-color) 24%, transparent); color: inherit; }
+.log-line .day { font-size: 11px; font-weight: 600; color: var(--snitch-dim); margin: 10px 0 2px 0; }
+.log-line .time, .log-line .service { font-size: 11px; font-feature-settings: "tnum"; color: var(--snitch-dim); }
+.log-line .arrow { color: var(--snitch-dim); }
+.log-line.denied .app, .log-line.denied .server, .log-line.denied .arrow, .log-line.denied .mark { color: var(--snitch-denied); }
+.log-line.incoming .app, .log-line.incoming .server, .log-line.incoming .arrow, .log-line.incoming .mark { color: var(--snitch-incoming); }
+button.newer { margin-top: 8px; color: var(--accent-fg-color); }
+
+/* The right side */
+glass { color: var(--window-fg-color); }
+glass.solid { background: var(--snitch-solid); border-left: 1px solid var(--snitch-edge); }
+glass.solid:dir(rtl) { border-left: none; border-right: 1px solid var(--snitch-edge); }
+.inspector { padding: 10px 6px 16px 6px; }
+.inspector .head { padding: 0 6px 8px 8px; }
+.inspector .headline { font-size: 16px; font-weight: 700; }
+.inspector .subline { font-size: 11px; color: var(--snitch-dim); }
+.inspector .head button { min-width: 20px; min-height: 20px; padding: 0; border-radius: 10px; }
+.inspector .pills { margin-bottom: 6px; }
+.inspector .pill { min-height: 26px; font-size: 13px; }
+.inspector .pill.up { background: var(--snitch-glass-up); }
+.inspector .pill.down { background: var(--snitch-glass-down); }
+.inspector .section { min-height: 17px; padding: 0 6px; margin-top: 4px; border-radius: 4px; font-size: 11px; font-weight: 500; color: var(--snitch-dim); background: var(--snitch-softer); }
+.inspector .section image { -gtk-icon-size: 11px; }
+.inspector .lines { padding: 4px 2px; }
+.inspector .line { padding: 2px 6px; min-height: 20px; border-radius: 5px; font-weight: normal; }
+.inspector .lines > box { padding: 2px 6px; }
+.inspector .ranking { font-size: 11px; color: var(--snitch-dim); margin: 8px 6px 0 32px; }
+.inspector .ranking:dir(rtl) { margin: 8px 32px 0 6px; }
+.inspector .detail { font-size: 11px; }
+.inspector .stat { font-size: 13px; }
+.inspector .fact { font-size: 12px; color: var(--snitch-dim); }
+.inspector .value { font-size: 12px; }
+.inspector .note { font-size: 12px; color: var(--snitch-dim); margin: 2px 6px; }
+.inspector image { color: inherit; }
+
+/* What a rule says, in the inspector */
+image.said-deny { color: #e5372d; }
+image.said-allow { color: #3fa812; }
+image.said-ask { color: var(--accent-bg-color); }
+.inspector progressbar.used trough, .inspector progressbar.used progress { min-height: 5px; border-radius: 3px; }
+.inspector progressbar.used trough { background: var(--snitch-soft); }
+.inspector progressbar.used.early progress { background: #e5a50a; }
+.inspector progressbar.used.full progress { background: #e5372d; }
+.inspector .snitch-ask { padding: 2px 6px 8px 6px; }
+.inspector .snitch-ask button { min-height: 22px; padding: 2px 8px; font-size: 12px; }

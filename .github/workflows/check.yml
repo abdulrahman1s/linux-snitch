@@ -1,0 +1,109 @@
+name: Check
+on:
+  pull_request:
+  workflow_dispatch:
+  # release.yml runs it for main.
+  workflow_call:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  rust:
+    name: Format, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      # Only the libraries: it leaves out our own crates, which change each time.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cmd-format: nix develop --command {0}
+          # The compiler and the libraries of the system come from it.
+          key: ${{ hashFiles('flake.lock') }}
+          # Those of a pull request are no use to others, and push out the ones of main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: nix fmt -- --ci
+      - run: nix develop --command actionlint
+      - run: nix develop --command cargo fmt --check
+      - run: nix develop --command cargo clippy --locked --workspace --all-targets -- --deny warnings
+      - run: nix develop --command cargo test --locked --workspace
+
+  # Once for all virtual machines. With the unit tests.
+  package:
+    name: Nix package (${{ matrix.system }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: x86_64-linux, runner: ubuntu-24.04 }
+          - { system: aarch64-linux, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - uses: ./.github/actions/package
+      - env:
+          SYSTEM: ${{ matrix.system }}
+        run: nix build --no-link --print-build-logs ".#checks.$SYSTEM.package"
+
+  # The ARM machines of GitHub cannot run virtual ones.
+  machine:
+    name: Virtual machine (${{ matrix.check }})
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Those of flake.nix, without the package.
+        check: [attribution, attribution-newest, attribution-oldest, decide, decide-newest, decide-oldest, dns, helpers, incoming, module, recovery, routing, sandbox]
+    env:
+      CHECK: .#checks.x86_64-linux.${{ matrix.check }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      # The hash is that of everything in the test: program, kernel, system and script. If the
+      # same has passed before, as after a change to a text, it does not run again. To run it
+      # nevertheless, start the workflow by hand.
+      - id: test
+        run: |
+          path=$(nix eval --raw "$CHECK")
+          echo "key=passed-${path:11:32}" >> "$GITHUB_OUTPUT"
+          mkdir -p ~/passed && date > ~/passed/when
+      # It saves only if the whole job succeeds.
+      - id: passed
+        if: github.event_name != 'workflow_dispatch'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/passed
+          key: ${{ steps.test.outputs.key }}
+      - if: steps.passed.outputs.cache-hit == 'true'
+        run: echo "::notice::The same test passed on $(cat ~/passed/when)"
+      - if: steps.passed.outputs.cache-hit != 'true'
+        uses: ./.github/actions/package
+      - if: steps.passed.outputs.cache-hit != 'true'
+        run: nix build --no-link --print-build-logs "$CHECK"
+
+  flake:
+    name: Flake
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix
+      - run: nix flake check --no-build --all-systems
+      # A check that is missing above would never run.
+      - run: |
+          diff <(nix eval --json .#checks.x86_64-linux --apply builtins.attrNames | jq -r '.[]' | grep -vx package | sort) \
+            <(sed -n 's/^ *check: \[\(.*\)\]$/\1/p' .github/workflows/check.yml | tr -d ' ' | tr ',' '\n' | sort)

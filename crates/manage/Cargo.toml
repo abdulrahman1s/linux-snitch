@@ -1,0 +1,18 @@
+[package]
+name = "snitch-manage"
+description = "Alerts, rules, block lists and profiles of linux-snitch"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+adw.workspace = true
+gtk.workspace = true
+gtk4-layer-shell.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+snitch-core.workspace = true
+snitch-map.workspace = true
+ureq.workspace = true

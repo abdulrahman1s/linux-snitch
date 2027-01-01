@@ -1,0 +1,15 @@
+[package]
+name = "snitchctl"
+description = "The command of linux-snitch"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+libc = "0.2.192"
+serde.workspace = true
+serde_json.workspace = true
+snitch-core.workspace = true

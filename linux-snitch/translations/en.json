@@ -1,0 +1,138 @@
+{
+  "title": "Linux Snitch",
+  "stopped": "The service of linux-snitch is not running.",
+  "open": "Open the window",
+  "allow": "Allow",
+  "deny": "Deny",
+  "none": "None",
+  "profile": "Profile",
+  "sent": "Sent",
+  "received": "Received",
+  "waiting": "Waiting for an answer",
+  "denied": "Recently denied",
+  "failed": "That did not work",
+  "problem": "Problem",
+  "mode": {
+    "label": "Connections without a rule",
+    "alert": "Ask",
+    "silent-allow": "Allow",
+    "silent-deny": "Deny"
+  },
+  "pause": {
+    "label": "Allow everything that goes out",
+    "minutes": "For {count} minutes",
+    "hour": "For an hour",
+    "running": "Paused",
+    "text": "What goes out is allowed. What comes in is decided as always.",
+    "left": "{time} left",
+    "resume": "Resume now"
+  },
+  "alert": {
+    "outgoing": "wants to connect to {server}, port {port}",
+    "incoming": "{server} wants to connect to port {port}",
+    "via": "via {via}",
+    "seconds": "{count} s"
+  },
+  "notify": {
+    "title": "Allow {app}?",
+    "outgoing": "It wants to connect to {server}, port {port}",
+    "incoming": "{server} wants to connect to port {port}"
+  },
+  "problems": {
+    "problem-ebpf": "Programs cannot be recognized on this kernel.",
+    "problem-queue": "Connections cannot be held or denied.",
+    "problem-names": "The names of servers are not available.",
+    "problem-dns-stopped": "Encrypted DNS is not running, so names are looked up without encryption.",
+    "problem-dns-unreachable": "No server for encrypted DNS answers.",
+    "problem-dns-bypassed": "Another program changed the DNS settings, so names are not encrypted.",
+    "problem-dns-paused": "Encrypted DNS is paused."
+  },
+  "limit": {
+    "reached": "Data limit reached: {used} of {amount}",
+    "blocked": "Without internet, as its data limit is reached: {used} of {amount}",
+    "all": "The data limit for all apps is reached"
+  },
+  "unit": {
+    "b": "{amount} B",
+    "kb": "{amount} KB",
+    "mb": "{amount} MB",
+    "gb": "{amount} GB",
+    "tb": "{amount} TB",
+    "per_second": "{amount}/s"
+  },
+  "settings": {
+    "show": {
+      "label": "Traffic in the bar",
+      "both": "Sent and received",
+      "down": "Received",
+      "up": "Sent",
+      "none": "None"
+    },
+    "glyph": {
+      "label": "Icon"
+    },
+    "notify": {
+      "label": "Ask with notifications",
+      "description": "Connections then wait for an answer even while the window of linux-snitch is not running."
+    },
+    "answer_for": {
+      "label": "Answers are valid",
+      "description": "For answers in the panel and in notifications. They are about the whole domain.",
+      "once": "Once",
+      "hour": "For an hour",
+      "restart": "Until restart",
+      "forever": "Forever"
+    },
+    "command": {
+      "label": "Command",
+      "description": "Name or path of snitchctl"
+    },
+    "window": {
+      "label": "Program of the window"
+    },
+    "style": {
+      "label": "Style",
+      "meter": "Meter",
+      "dots": "Dots",
+      "bars": "Bars of the last minutes",
+      "graph": "Graph of the last minutes",
+      "pills": "Coloured labels",
+      "plain": "Only text"
+    },
+    "colors": {
+      "label": "Colours",
+      "classic": "Pink and blue",
+      "accent": "Those of the desktop",
+      "mono": "Text colour",
+      "ocean": "Ocean",
+      "sunset": "Sunset",
+      "forest": "Forest",
+      "own": "My own"
+    },
+    "color_up": {
+      "label": "Colour of what is sent"
+    },
+    "color_down": {
+      "label": "Colour of what is received"
+    },
+    "icon": {
+      "label": "Icon",
+      "description": "When it is off, the icon still appears for questions, problems and a pause."
+    }
+  },
+  "active_profile": "Active profile",
+  "lists": "Block lists",
+  "add_lists": "Add block lists…",
+  "edit": "Edit…",
+  "since": "5 minutes ago",
+  "now": "now",
+  "quiet": "No traffic in this time",
+  "end_rule": "End this rule now",
+  "denied_day": "Denied in 24 h",
+  "by_lists": "By block lists",
+  "by_rules": "By your rules and answers",
+  "traffic_day": "Traffic in 24 hours",
+  "lookups": "DNS lookups",
+  "rules": "Rules",
+  "preferences": "Settings"
+}

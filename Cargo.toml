@@ -1,0 +1,30 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+repository = "https://github.com/abdulrahman1s/linux-snitch"
+license = "AGPL-3.0-only"
+publish = false # to crates.io
+
+[workspace.dependencies]
+snitch-core = { path = "crates/core" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+snitch-map = { path = "crates/map" }
+snitch-manage = { path = "crates/manage" }
+adw = { version = "0.9", package = "libadwaita", features = ["v1_5"] }
+gtk = { version = "0.11", package = "gtk4", features = ["v4_14"] }
+gtk4-layer-shell = "0.9"
+glib-build-tools = "0.22"
+fluent-bundle = "0.16"
+unic-langid = "0.9"
+ureq = "3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico", "webp", "gif", "bmp"] }
+
+[profile.release]
+lto = "thin"
+strip = true

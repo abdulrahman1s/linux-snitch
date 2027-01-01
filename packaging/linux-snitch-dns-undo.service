@@ -1,0 +1,9 @@
+# The resolver failed for good: names are looked up as before.
+[Unit]
+Description=Give the DNS settings back that Linux Snitch changed
+Documentation=https://github.com/abdulrahman1s/linux-snitch
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/snitch-dns undo

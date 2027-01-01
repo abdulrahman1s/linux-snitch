@@ -1,0 +1,76 @@
+.snitch-problem {
+  background: alpha(#e01b24, 0.14);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 6px 18px 10px;
+}
+.snitch-form { --dialog-bg-color: #fafafb; --dialog-fg-color: rgb(0 0 6 / 80%); }
+.snitch-form.dark { --dialog-bg-color: #2e2e32; --dialog-fg-color: #ffffff; }
+
+.snitch-action {
+  border-radius: 7px;
+  min-width: 24px;
+  min-height: 24px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.snitch-action.allow { background: #2e9e2e; }
+.snitch-action.deny { background: #e0362c; }
+.snitch-action.ask { background: #2f7de1; }
+.snitch-action.quiet { background: alpha(currentColor, 0.14); color: inherit; }
+
+.snitch-badge {
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-size: 0.78em;
+  font-weight: 600;
+  background: alpha(currentColor, 0.1);
+}
+.snitch-rule-off .title, .snitch-rule-off .subtitle { opacity: 0.5; }
+
+window.snitch-alert, window.snitch-alert:backdrop { background: none; box-shadow: none; }
+.snitch-card {
+  background: #f6f6f8;
+  color: #1d1d22;
+  border: 1px solid rgb(0 0 0 / 16%);
+  border-radius: 18px;
+  margin: 24px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 32%);
+}
+.snitch-card.dark {
+  background: #2b2b30;
+  color: #f4f4f7;
+  border-color: rgb(255 255 255 / 14%);
+}
+.snitch-card .snitch-inside { padding: 20px; }
+.snitch-card .snitch-question { font-size: 1.16em; font-weight: 700; }
+.snitch-card .snitch-question:focus-visible { outline: none; }
+.snitch-card .snitch-box {
+  background: alpha(currentColor, 0.055);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.snitch-card button.snitch-answer {
+  font-weight: 700;
+  padding: 9px 22px;
+  border-radius: 11px;
+  color: #ffffff;
+}
+.snitch-card button.snitch-answer.allow { background: #27862c; }
+.snitch-card button.snitch-answer.allow:hover { background: #2f9a35; }
+.snitch-card button.snitch-answer.deny { background: #d0312a; }
+.snitch-card button.snitch-answer.deny:hover { background: #df4038; }
+.snitch-pill { padding: 8px 16px; border-radius: 99px; font-weight: 600; }
+
+.snitch-limit trough, .snitch-limit progress { min-height: 6px; border-radius: 3px; }
+.snitch-limit.early progress { background: #e5a50a; }
+.snitch-limit.full progress { background: #e0362c; }
+
+.snitch-ask { font-size: 0.97em; }
+.snitch-ask .heading { font-weight: 700; margin-top: 4px; }
+.snitch-ask .snitch-by-ai { font-style: italic; opacity: 0.8; }
+.snitch-ask > box > scrolledwindow, .snitch-ask > box > box {
+  background: alpha(currentColor, 0.055);
+  border-radius: 12px;
+}
+.snitch-ask scrolledwindow viewport > box, .snitch-ask > box > box { padding: 10px 14px; }

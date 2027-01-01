@@ -1,0 +1,68 @@
+#compdef snitchctl
+# Completions of snitchctl for zsh.
+
+_snitchctl() {
+    local -a everywhere=('--json[for programs]' '--demo[use invented data]')
+    local context state state_descr line
+    typeset -A opt_args
+    _arguments -C $everywhere '--help[show the help]' '--version[show the version]' \
+        '1:command:(status connections log watch alerts answer mode pause resume profile rules lists groups limits dns backup restore mcp demo completions)' \
+        '*::argument:->rest' && return
+    case $words[1] in
+        mode) _arguments $everywhere '1:mode:(alert silent-allow silent-deny)' ;;
+        pause) _arguments $everywhere '1:minutes:(5 10 30 60)' ;;
+        watch) _arguments $everywhere '--alerts[show alerts here]' ;;
+        mcp) _arguments $everywhere '--changes[let it change rules, too]' ;;
+        log)
+            _arguments $everywhere '--follow[go on with new ones]' '--denied[only denied ones]' \
+                '--app[only of this app]:name or ID:'
+            ;;
+        backup) _arguments $everywhere '1:file:_files' ;;
+        restore) _arguments $everywhere '--replace[remove what is there first]' '1:file:_files' ;;
+        completions) _arguments '1:shell:(bash zsh fish)' ;;
+        profile)
+            local -a names=(none ${(f)"$(snitchctl status --json 2>/dev/null | jq -r '.profiles[].name' 2>/dev/null)"})
+            _arguments $everywhere '1:profile:('"${(j: :)${(q)names}}"')'
+            ;;
+        answer)
+            _arguments $everywhere '1:alert:' '2:answer:(allow deny)' \
+                '(--domain --any)--host[only this server]' '(--host --any)--domain[the domain]' \
+                '(--host --domain)--any[any server]' '--this-port[only this port]' \
+                '--for[how long]:time:(once quit restart hour forever)'
+            ;;
+        rules)
+            _arguments $everywhere '1:command:(list check add enable disable delete export import)' \
+                '2:argument:_alternative "actions:action:(allow deny ask)" "files:file:_files"' \
+                '--app[its ID]:ID:' '--process[program file]:path:' '--in[incoming]' '--out[outgoing]' \
+                '*--domain[with everything below it]:name:' '*--host[only this name]:name:' \
+                '*--address[address or range]:range:' '--local[the local network]' \
+                '--port[port or range]:port:' '--protocol[protocol]:protocol:(tcp udp icmp)' \
+                '--profile[only in this profile]:name:' '--priority[before all others]' '--note[a note]:text:'
+            ;;
+        lists)
+            _arguments $everywhere '1:command:(list add enable disable delete update)' \
+                '--hosts[without what is below each name]' '--hours[time between updates]:hours:'
+            ;;
+        groups)
+            _arguments $everywhere \
+                '1:command:(list add show enable disable delete update may-allow only-deny)' \
+                '--may-allow[also its rules that allow]' '--hours[time between updates]:hours:'
+            ;;
+        limits)
+            _arguments $everywhere '1:command:(list add enable disable delete allow block)' \
+                '2:action:(warn block)' '3:size, such as 5GB:' '4:period:(day week month)' \
+                '--app[its ID]:ID:' '--start[day of the month or week]:day:'
+        dns)
+            local -a more=()
+            case $words[2] in
+                set | test) more=(${(f)"$(snitchctl dns providers --json 2>/dev/null | jq -r '.[].id' 2>/dev/null)"}) ;;
+                speed) more=(https http3 tls quic dnscrypt udp tcp) ;;
+                log) more=(on off) ;;
+            esac
+            _arguments $everywhere '1:command:(status providers on off set test speed log pause resume flush)' \
+                '*:argument:('"${more[*]}"')' '*--local[a domain of your network]:domain:'
+            ;;
+    esac
+}
+
+_snitchctl "$@"

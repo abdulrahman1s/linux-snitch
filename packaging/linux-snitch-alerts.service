@@ -1,0 +1,14 @@
+# Shows alerts while the window is closed.
+[Unit]
+Description=Alerts of Linux Snitch
+ConditionGroup=linux-snitch
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/linux-snitch --background
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,15 @@
+[package]
+name = "snitch-map"
+description = "The world map of linux-snitch"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gtk.workspace = true
+snitch-core.workspace = true
+
+[build-dependencies]
+glib-build-tools.workspace = true

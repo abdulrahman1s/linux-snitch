@@ -1,0 +1,39 @@
+.map-zoom {
+  background: alpha(#8fe3fb, 0.82);
+  border-radius: 999px;
+  box-shadow: 0 1px 4px alpha(black, 0.18);
+}
+.map-zoom button {
+  min-width: 32px;
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: #17414f;
+}
+.map-zoom button:hover {
+  background: alpha(white, 0.35);
+}
+.map-zoom button:active {
+  background: alpha(white, 0.55);
+}
+.map-zoom button:focus-visible {
+  outline: 2px solid #17414f;
+  outline-offset: -4px;
+}
+.map-zoom button:disabled {
+  color: alpha(#17414f, 0.35);
+}
+.map-zoom.dark {
+  background: alpha(#2b5363, 0.86);
+}
+.map-zoom.dark button,
+.map-zoom.dark button:focus-visible {
+  color: #d9f4fb;
+  outline-color: #d9f4fb;
+}
+.map-zoom.dark button:hover {
+  background: alpha(white, 0.14);
+}

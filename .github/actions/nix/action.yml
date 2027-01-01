@@ -1,0 +1,6 @@
+name: Nix
+description: Install Nix, with KVM. What others publish comes from cache.nixos.org, as fast as from GitHub's cache.
+runs:
+  using: composite
+  steps:
+    - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23

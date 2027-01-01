@@ -1,0 +1,23 @@
+[package]
+name = "snitchd"
+description = "The service of linux-snitch: watches connections and decides about them"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+libbpf-rs = "0.28.0"
+libc = "0.2.192"
+maxminddb = { version = "0.35.0", features = ["mmap"] }
+nfq = "0.2.6"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+snitch-core.workspace = true
+ureq.workspace = true
+
+[build-dependencies]
+libbpf-cargo = "0.28.0"

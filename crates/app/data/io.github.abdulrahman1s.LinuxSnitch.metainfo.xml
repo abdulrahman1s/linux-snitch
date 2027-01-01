@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.abdulrahman1s.LinuxSnitch</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Linux Snitch</name>
+  <summary>Shows which programs connect to the internet, and asks before they do</summary>
+  <description>
+    <p>A list and a map of the connections of each program, with their traffic over time.</p>
+    <p>Rules, block lists and profiles decide what may connect. Where none of them applies, the program can ask first.</p>
+    <p>It needs the service snitchd, which comes with it.</p>
+  </description>
+  <developer id="io.github.abdulrahman1s">
+    <name>abdulrahman1s</name>
+  </developer>
+  <launchable type="desktop-id">io.github.abdulrahman1s.LinuxSnitch.desktop</launchable>
+  <url type="homepage">https://github.com/abdulrahman1s/linux-snitch</url>
+  <url type="bugtracker">https://github.com/abdulrahman1s/linux-snitch/issues</url>
+  <content_rating type="oars-1.1"/>
+</component>

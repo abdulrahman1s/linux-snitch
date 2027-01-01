@@ -1,0 +1,59 @@
+name: Package
+description: Take the Nix package from an earlier run or job, or build and keep it. Needs Nix.
+runs:
+  using: composite
+  steps:
+    # Everything is named after what it is made of: the hash in /nix/store/<hash>-<name>.
+    # Not the whole store, which takes as long to unpack as to download from cache.nixos.org.
+    - id: paths
+      shell: bash
+      run: |
+        package=$(nix eval --raw .#default)
+        libraries=$(nix eval --raw .#default.libraries)
+        {
+          echo "package-path=$package"
+          echo "package=package-${package:11:32}"
+          echo "libraries-path=$libraries"
+          echo "libraries=libraries-${libraries:11:32}"
+        } >> "$GITHUB_OUTPUT"
+    - id: package
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/package
+        key: ${{ steps.paths.outputs.package }}
+    - if: steps.package.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        PACKAGE: ${{ steps.paths.outputs.package-path }}
+      # What it needs comes from cache.nixos.org.
+      run: |
+        xargs nix build --no-link < ~/package/needs
+        sudo "$(command -v nix-store)" --import < ~/package/content
+        nix path-info "$PACKAGE"
+
+    # The libraries stay the same until Cargo.lock or flake.lock changes.
+    - if: steps.package.outputs.cache-hit != 'true'
+      id: libraries
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/libraries
+        key: ${{ steps.paths.outputs.libraries }}
+    - if: steps.package.outputs.cache-hit != 'true' && steps.libraries.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        LIBRARIES: ${{ steps.paths.outputs.libraries-path }}
+      run: sudo "$(command -v nix)" copy --no-check-sigs --from "file://$HOME/libraries" "$LIBRARIES"
+    - if: steps.package.outputs.cache-hit != 'true' && steps.libraries.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        nix build --no-link --print-build-logs .#default.libraries
+        nix copy --to "file://$HOME/libraries?compression=none" .#default.libraries
+    - if: steps.package.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PACKAGE: ${{ steps.paths.outputs.package-path }}
+      run: |
+        nix build --no-link --print-build-logs .#default
+        mkdir -p ~/package
+        nix-store --query --references "$PACKAGE" | grep -vxF "$PACKAGE" > ~/package/needs
+        nix-store --export "$PACKAGE" > ~/package/content
