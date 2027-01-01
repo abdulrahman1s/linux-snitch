@@ -1,5 +1,15 @@
 # Changelog
 
+# [0.3.0](https://github.com/abdulrahman1s/linux-snitch/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+### Bug Fixes
+
+* the widget says when permission is missing, not that the service is not running ([70e019d](https://github.com/abdulrahman1s/linux-snitch/commit/70e019ddb510ab3c89e1e59ae33ea2ab517abe5f))
+
+### Features
+
+* the desktop can be seen behind the window ([4dc78e8](https://github.com/abdulrahman1s/linux-snitch/commit/4dc78e885cde3fdb8c377a3ed192a930cd34f7ac))
+
 # [0.2.0](https://github.com/abdulrahman1s/linux-snitch/compare/v0.1.0...v0.2.0) (2027-01-01)
 
 ### Features
