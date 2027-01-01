@@ -25,6 +25,7 @@ if as_person curl -sSf -o /dev/null --max-time 10 https://example.com; then
   exit 1
 fi
 # The window, with invented data. Broadway is a display without a screen.
+sudo apt-get install -y -qq libgtk-4-bin
 gtk4-broadwayd :5 &
 sleep 1
 GDK_BACKEND=broadway BROADWAY_DISPLAY=:5 timeout 8 linux-snitch --demo || [[ $? == 124 ]]
