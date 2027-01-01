@@ -204,8 +204,8 @@ fn picture(data: &[u8]) -> Option<Vec<u8>> {
         }
     }
     // Old ones have four bytes for each pixel, but nothing in the last.
-    if bits == 32 && image.chunks_exact(4).all(|pixel| pixel[3] == 0) {
-        for (number, pixel) in image.chunks_exact_mut(4).enumerate() {
+    if bits == 32 && image.as_chunks::<4>().0.iter().all(|pixel| pixel[3] == 0) {
+        for (number, pixel) in image.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             let (row, column) = (height - 1 - number / width, number % width);
             let byte = data.get(mask + row * line(1) + column / 8).copied().unwrap_or(0);
             pixel[3] = if byte >> (7 - column % 8) & 1 == 1 { 0 } else { 255 };

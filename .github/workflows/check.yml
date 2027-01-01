@@ -28,8 +28,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: nix fmt -- --ci
       - run: nix develop --command actionlint
-      - run: nix develop --command cargo fmt --check
-      - run: nix develop --command cargo clippy --locked --workspace --all-targets -- --deny warnings
+      # By their own names: cargo looks into ~/.cargo/bin first, where GitHub has others.
+      - run: nix develop --command cargo-fmt fmt --check
+      - run: nix develop --command cargo-clippy clippy --locked --workspace --all-targets -- --deny warnings
       - run: nix develop --command cargo test --locked --workspace
 
   # Once for all virtual machines. With the unit tests.

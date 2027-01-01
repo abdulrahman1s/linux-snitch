@@ -10,14 +10,17 @@ systemctl is-active linux-snitch || { sudo journalctl --no-pager -u linux-snitch
 status=$(sudo snitchctl status --json)
 jq --exit-status '.problems == []' <<< "$status" || { jq .problems <<< "$status"; exit 1; }
 
-curl -sSf -o /dev/null https://example.com
+# All of this runs in a service of GitHub, and would count as a part of that.
+as_person() { sudo systemd-run --quiet --scope --slice=user.slice "$@"; }
+
+as_person curl -sSf -o /dev/null https://example.com
 sleep 2
 sudo snitchctl connections
 sudo snitchctl connections --json |
   jq --exit-status 'any(.app.name == "curl" and .host == "example.com" and .allowed > 0)' > /dev/null
 
 sudo snitchctl rules add deny --app command:/usr/bin/curl --domain example.com
-if curl -sSf -o /dev/null --max-time 10 https://example.com; then
+if as_person curl -sSf -o /dev/null --max-time 10 https://example.com; then
   echo "the rule was ignored" >&2
   exit 1
 fi

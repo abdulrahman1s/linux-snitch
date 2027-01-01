@@ -143,7 +143,7 @@ impl Blocklist {
         ensure!(end == data.len(), "the list is not complete");
         for hashes in [hosts, domains, plain].iter().filter(|hashes| hashes.table.count > 0) {
             let index = &data[hashes.index..hashes.table.start];
-            let mut places = index.chunks_exact(4).map(|place| number(place, 0) as usize);
+            let mut places = index.as_chunks::<4>().0.iter().map(|place| number(place, 0) as usize);
             ensure!(places.clone().is_sorted(), "the list is damaged");
             ensure!(places.next_back() == Some(hashes.table.count), "the list is damaged");
         }

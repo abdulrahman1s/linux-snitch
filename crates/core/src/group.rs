@@ -272,7 +272,7 @@ impl Group {
             for at in self.hosts.get(host).into_iter().flatten() {
                 offer(*at, &|length, _| Some((5, length, 0, 0)));
             }
-            let mut rest = Some(host).filter(|_| !self.domains.is_empty());
+            let mut rest = (!self.domains.is_empty()).then_some(host);
             while let Some(name) = rest {
                 for at in self.domains.get(name).into_iter().flatten() {
                     offer(*at, &|length, _| Some((4, length, 0, name.split('.').count())));

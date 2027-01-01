@@ -22,7 +22,7 @@ All of them in `nix develop`, or with `nix develop --command` in front.
 | | |
 | --- | --- |
 | `cargo test --workspace` | Unit tests. `-p snitch-core` is the quickest |
-| `cargo clippy --workspace --all-targets -- --deny warnings` | As in CI |
+| `cargo-clippy clippy --workspace --all-targets -- --deny warnings` | As in CI. By this name, as `cargo` prefers the one of `~/.cargo/bin` |
 | `cargo fmt` and `nix fmt` | Rust and Nix |
 | `cargo run -p linux-snitch -- --demo` | The window with invented data |
 | `cargo run -p linux-snitch -- --screenshot a.png --size 1600x1000 --dark --page rules` | A picture of it. Look at it after each change to the interface |

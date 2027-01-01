@@ -114,7 +114,7 @@ pub fn app_icon(id: Option<&str>, icon: Option<&str>) -> gtk::Image {
         "app" | "packages" | "windows" | "wine" | "steam" => "snitch-kind-app-symbolic",
         _ => "snitch-kind-unknown-symbolic",
     };
-    let named = icon.filter(known).or_else(|| Some(name).filter(|_| kind == "app").filter(known));
+    let named = icon.filter(known).or_else(|| (kind == "app").then_some(name).filter(known));
     let named = named.or_else(|| {
         let maker = match kind {
             "steam" => "steam",
