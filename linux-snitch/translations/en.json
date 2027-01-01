@@ -98,7 +98,8 @@
       "bars": "Bars of the last minutes",
       "graph": "Graph of the last minutes",
       "pills": "Coloured labels",
-      "plain": "Only text"
+      "plain": "Only text",
+      "compact": "Compact: a symbol and the number"
     },
     "colors": {
       "label": "Colours",

@@ -1,6 +1,6 @@
 id = "abdulrahman1s/linux-snitch"
 name = "Linux Snitch"
-version = "1.0.0"
+version = "1.1.0"
 plugin_api = 60
 author = "abdulrahman1s"
 license = "AGPL-3.0-only"
@@ -30,6 +30,7 @@ options = [
   { value = "graph", label_key = "settings.style.graph" },
   { value = "pills", label_key = "settings.style.pills" },
   { value = "plain", label_key = "settings.style.plain" },
+  { value = "compact", label_key = "settings.style.compact" },
 ]
 
 [[widget.setting]]
@@ -46,6 +47,7 @@ options = [
   { value = "forest", label_key = "settings.colors.forest" },
   { value = "own", label_key = "settings.colors.own" },
 ]
+visible_when = { key = "style", values = ["meter", "dots", "bars", "graph", "pills", "plain"] }
 
 [[widget.setting]]
 key = "color_up"
@@ -79,6 +81,7 @@ type = "bool"
 label_key = "settings.icon.label"
 description_key = "settings.icon.description"
 default = true
+visible_when = { key = "style", values = ["meter", "dots", "bars", "graph", "pills", "plain"] }
 
 [[widget.setting]]
 key = "glyph"

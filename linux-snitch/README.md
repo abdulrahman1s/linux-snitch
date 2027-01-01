@@ -18,7 +18,7 @@ panel, a right click the window, and a middle click its settings:
 
 | | |
 | --- | --- |
-| Style | A meter, dots, bars or a graph of the last minutes, coloured labels, or only text |
+| Style | A meter, dots, bars or a graph of the last minutes, coloured labels, only text, or compact |
 | Colours | Pink and blue as in the window, those of your desktop, the colour of the text, three more pairs, or your own |
 | Speed | Sent, received, both or none |
 | Icon | Yours, or none. It still appears when something waits for you |
@@ -28,12 +28,22 @@ In the configuration file:
 ```toml
 [widget.snitch]
 type = "abdulrahman1s/linux-snitch:traffic"
-style = "graph"       # meter, dots, bars, graph, pills, plain
+style = "graph"       # meter, dots, bars, graph, pills, plain, compact
 colors = "own"        # classic, accent, mono, ocean, sunset, forest, own
 color_up = "tertiary" # or "#e573f7"
 color_down = "primary"
 show = "both"         # both, down, up, none
 icon = false
+```
+
+`compact` looks like the widgets of Noctalia for memory and processor: a symbol and a short number in the colour of
+the text. It only changes its symbol while something waits for you. For a small bar, such as beside the notch of a laptop:
+
+```toml
+[widget.snitch]
+type = "abdulrahman1s/linux-snitch:traffic"
+style = "compact"
+show = "down"
 ```
 
 To try it with invented data, run `snitchctl demo` and set *Command* in the settings of the

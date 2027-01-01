@@ -94,7 +94,7 @@ local function graph(status, up, down)
   })
 end
 
--- For a vertical bar, where a rate with its unit has no room.
+-- Where a rate with its unit has no room.
 local function short(rate)
   for _, unit in ipairs({ "", "K", "M", "G" }) do
     if rate < 999.5 or unit == "G" then
@@ -134,6 +134,26 @@ local function rates(status, up, down, pills)
   return ui.column({ key = "rates", align = vertical and "center" or "end", minWidth = vertical and 0 or 52 }, lines)
 end
 
+-- Like the widgets of Noctalia for memory and processor: a symbol, then the number. What needs
+-- the user takes the place of the first symbol, so that it needs no room of its own.
+local function compact(status, glyph, color)
+  local show = noctalia.getConfig("show") or "both"
+  local parts = {}
+  for _, one in ipairs({ { "down", "download", status.down }, { "up", "upload", status.up } }) do
+    if show == "both" or show == one[1] then
+      local first = #parts == 0 and color ~= "on_surface"
+      table.insert(
+        parts,
+        ui.row({ key = one[1], gap = 4, align = "center" }, {
+          ui.glyph({ name = first and glyph or one[2], size = 16, color = first and color or "on_surface" }),
+          ui.label({ text = short(one[3]), fontSize = vertical and 9 or 13.5 }),
+        })
+      )
+    end
+  end
+  return parts
+end
+
 local function render(status)
   local running = status ~= nil and status.running == true
   local waiting = running and #status.alerts or 0
@@ -152,7 +172,9 @@ local function render(status)
 
   local parts = {}
   local style = noctalia.getConfig("style") or "meter"
-  if running then
+  if running and style == "compact" then
+    parts = compact(status, glyph, color)
+  elseif running then
     local up, down = colors()
     table.insert(parts, rates(status, up, down, style == "pills"))
     if style == "meter" or style == "dots" then
@@ -164,10 +186,11 @@ local function render(status)
     end
   end
   -- Something has to be there to click on, and what needs the user is always shown.
-  if noctalia.getConfig("icon") ~= false or color ~= "on_surface" or #parts == 0 then
+  local icon = noctalia.getConfig("icon") ~= false or color ~= "on_surface"
+  if #parts == 0 or icon and style ~= "compact" then
     table.insert(parts, ui.glyph({ key = "glyph", name = glyph, size = 16, color = color }))
   end
-  if waiting > 0 then
+  if waiting > 0 and style ~= "compact" then
     table.insert(
       parts,
       ui.row({ key = "waiting", fill = "error", radius = 8, paddingH = 5, align = "center" }, {
