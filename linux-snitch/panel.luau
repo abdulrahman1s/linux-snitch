@@ -581,7 +581,7 @@ local function content(status)
     table.insert(parts, text({ text = failure, color = "error", maxLines = 3 }))
   end
   if not status or not status.running then
-    table.insert(parts, text({ text = noctalia.tr("stopped"), maxLines = 3 }))
+    table.insert(parts, text({ text = noctalia.tr(status and status.forbidden and "forbidden" or "stopped"), maxLines = 3 }))
     table.insert(parts, footer(nil))
     return parts
   end

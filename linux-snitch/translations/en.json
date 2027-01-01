@@ -1,6 +1,7 @@
 {
   "title": "Linux Snitch",
   "stopped": "The service of linux-snitch is not running.",
+  "forbidden": "No permission yet. If you just installed linux-snitch, restart the computer. Otherwise add your user to the group linux-snitch first.",
   "open": "Open the window",
   "allow": "Allow",
   "deny": "Deny",

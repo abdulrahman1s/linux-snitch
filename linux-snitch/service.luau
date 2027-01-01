@@ -35,8 +35,8 @@ local function plain(text)
   return cut and string.sub(result, 1, cut - 1) .. "…" or result
 end
 
-local function gone()
-  noctalia.state.set("status", { running = false })
+local function gone(forbidden)
+  noctalia.state.set("status", { running = false, forbidden = forbidden == true })
 end
 
 local function ask(alert)
@@ -75,7 +75,7 @@ local function take(line)
     return
   end
   if not status.running then
-    gone()
+    gone(status.forbidden)
     return
   end
   status.up_text, status.down_text = rate(status.up), rate(status.down)

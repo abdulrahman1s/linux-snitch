@@ -179,7 +179,7 @@ local function render(status)
   barWidget.render(container({ gap = 6, align = "center" }, parts))
 
   if not running then
-    barWidget.setTooltip(noctalia.tr("stopped"))
+    barWidget.setTooltip(noctalia.tr(status and status.forbidden and "forbidden" or "stopped"))
     return
   end
   local rows = {

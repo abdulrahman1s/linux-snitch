@@ -267,6 +267,17 @@ fn lines_for_panels() {
     );
     demo.start();
     assert!(lines.any(|line| line["running"] == true));
+
+    // Who was just added to the group is not in it before the next start.
+    use std::os::unix::fs::PermissionsExt;
+    demo.stop();
+    let socket = demo.folder.join("socket");
+    let _closed = std::os::unix::net::UnixListener::bind(&socket).or_else(|_| {
+        std::fs::remove_file(&socket)?;
+        std::os::unix::net::UnixListener::bind(&socket)
+    });
+    std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o0)).unwrap();
+    assert!(lines.any(|line| line == serde_json::json!({"running": false, "forbidden": true})));
     watch.kill().unwrap();
     watch.wait().unwrap();
 }

@@ -48,9 +48,11 @@ fn main() -> ExitCode {
 }
 
 fn closed(problem: &anyhow::Error) -> bool {
-    problem
-        .downcast_ref::<std::io::Error>()
-        .is_some_and(|problem| problem.kind() == std::io::ErrorKind::BrokenPipe)
+    is(problem, std::io::ErrorKind::BrokenPipe)
+}
+
+fn is(problem: &anyhow::Error, kind: std::io::ErrorKind) -> bool {
+    problem.downcast_ref::<std::io::Error>().is_some_and(|problem| problem.kind() == kind)
 }
 
 fn print(text: &str) -> Result<()> {
@@ -522,12 +524,16 @@ fn line(what: &str, entry: &Entry) -> String {
 fn watch_json(alerts: bool) -> Result<()> {
     loop {
         // What went wrong is shown by the next line, which tries again.
-        if let Err(problem) = watch_once(alerts)
-            && closed(&problem)
-        {
-            return Err(problem);
-        }
-        print("{\"running\":false}\n")?;
+        let forbidden = match watch_once(alerts) {
+            Err(problem) if closed(&problem) => return Err(problem),
+            Err(problem) => is(&problem, std::io::ErrorKind::PermissionDenied),
+            Ok(()) => false,
+        };
+        print(if forbidden {
+            "{\"running\":false,\"forbidden\":true}\n"
+        } else {
+            "{\"running\":false}\n"
+        })?;
         std::thread::sleep(Duration::from_secs(2));
     }
 }

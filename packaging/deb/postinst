@@ -19,6 +19,6 @@ if [ "$1" = configure ]; then
 		systemctl try-restart linux-snitch-dns.service || true
 	fi
 	if [ -z "$2" ]; then
-		echo "linux-snitch: to let a user in: sudo usermod -aG linux-snitch USER, then log in again"
+		echo "linux-snitch: to let a user in: sudo usermod -aG linux-snitch USER, then restart the computer"
 	fi
 fi

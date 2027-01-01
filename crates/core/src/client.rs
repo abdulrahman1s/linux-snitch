@@ -19,7 +19,7 @@ impl Client {
     pub fn connect() -> Result<Self> {
         let path = socket();
         let stream = UnixStream::connect(&path).with_context(|| match path.try_exists() {
-            Ok(true) => "the service does not let this user in (group linux-snitch?)".to_owned(),
+            Ok(true) => "the service does not let this user in. Add it to the group linux-snitch, then restart the computer".to_owned(),
             _ => format!("the service is not running ({} is missing)", path.display()),
         })?;
         Ok(Self { stream: BufReader::new(stream) })
