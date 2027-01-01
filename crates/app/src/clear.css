@@ -1,0 +1,10 @@
+/* After the others, if the desktop is to be seen behind the window. Only the window itself has a
+   colour: several on top of each other would be darker. Dialogs and menus stay solid, as they
+   have to be readable over what is in the window. */
+window.snitch {
+  --view-bg-color: transparent;
+  --headerbar-bg-color: transparent;
+  --headerbar-backdrop-color: transparent;
+  --sidebar-bg-color: transparent;
+  --snitch-solid: transparent;
+}

@@ -2,6 +2,7 @@
 
 use crate::ask;
 use crate::backup::Backups;
+use crate::look;
 use crate::ui::{self, Later};
 use crate::{Backend, logic};
 use adw::prelude::*;
@@ -142,9 +143,23 @@ impl Inner {
         home.add(&by_hand);
         home.add(&latitude);
         home.add(&longitude);
+        let look_group = ui::group(&tr!("settings-look"), None);
+        let transparent = adw::SwitchRow::builder()
+            .title(tr!("settings-transparent"))
+            .subtitle(tr!("settings-transparent-about"))
+            .active(look::is_transparent())
+            .build();
+        transparent.connect_active_notify(|row| {
+            if let Err(problem) = look::set_transparent(row.is_active()) {
+                ui::complain(row.upcast_ref(), &problem);
+            }
+        });
+        look_group.add(&transparent);
         let backups = Backups::new(backend);
         let ask = ask::Page::new();
-        for group in [&mode_group, &alerts, &ask.group, &history, &home, &backups.group] {
+        for group in
+            [&mode_group, &alerts, &ask.group, &history, &look_group, &home, &backups.group]
+        {
             content.append(group);
         }
 

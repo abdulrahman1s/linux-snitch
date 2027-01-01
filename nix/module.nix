@@ -190,6 +190,12 @@ in
       description = "Start the app, without its window, with the desktop. Without it nobody sees alerts.";
     };
 
+    transparent = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Show the desktop behind the window, for users who chose nothing else in its settings. Best with a compositor that blurs it.";
+    };
+
     noctaliaPlugins = mkOption {
       type = types.path;
       readOnly = true;
@@ -204,6 +210,9 @@ in
     # A source of plugins that stays in its place after an update.
     environment.pathsToLink = [ "/share/noctalia-plugins" ];
     environment.etc."linux-snitch/config.json".text = builtins.toJSON configuration;
+    environment.etc."xdg/linux-snitch/window.json" = lib.mkIf cfg.transparent {
+      text = builtins.toJSON { transparent = true; };
+    };
 
     # Asks for the password before what lets more through.
     security.polkit.enable = true;

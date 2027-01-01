@@ -88,7 +88,7 @@ Ubuntu 24.04, Debian 13, or newer.
    $ sudo usermod -aG linux-snitch $USER
    ```
 
-3. Log out and in again, then open **Linux Snitch** from your apps.
+3. Restart the computer, then open **Linux Snitch** from your apps.
 
 <details>
 <summary>Show places on the map</summary>
@@ -124,7 +124,7 @@ Add the flake, here for a computer called `my-pc`:
 }
 ```
 
-Then turn it on, with your user name, and log in again after the rebuild:
+Then turn it on, with your user name, and restart the computer after the rebuild:
 
 ```nix
 services.linux-snitch = {
@@ -297,6 +297,10 @@ encryption of the disk against somebody who takes your computer. The names of yo
 connections are shown without the password, so that the widget and alerts work. Your browser keeps a history of its own, which
 we cannot protect. *Keep the history private* in the settings turns this off.
 
+**Can I see my desktop behind the window?** Yes: *Transparent background* under *Appearance* in the settings. It is easiest to read
+if your desktop blurs what is behind windows, as niri, Hyprland and KDE can. On NixOS, `services.linux-snitch.transparent = true` turns it
+on for everybody who has not chosen otherwise.
+
 **Why does it ask for my password?** So that a program cannot quietly allow itself. You need it to let more through:
 to allow something, delete a block, pause, change the mode to a looser one, or change anything about DNS. Denying needs none, and neither does answering a
 question, unless you choose *Also for alerts* under *Ask for the password* in the settings.
@@ -339,7 +343,7 @@ comes from the makers of the original, shows its window in the browser, does not
 | --- | --- |
 | Intel and AMD | The service in virtual machines, on kernel 6.12, the usual and the newest one of NixOS |
 | ARM | The build, and that the service starts. No virtual machines |
-| Apple Silicon | By hand, with the kernel 7.4.0 of [Aurora NixOS](https://github.com/aurora-silicon/nixos-aurora) in an emulator: allowing, denying and asking. Not on a real Mac |
+| Apple Silicon | By hand, with the kernel 7.4.0 of [Aurora NixOS](https://github.com/aurora-silicon/nixos-aurora) in an emulator: allowing, denying and asking. On a real MacBook so far only that it runs and shows traffic |
 | Ubuntu 24.04 | That the `.deb` and the `.tar.gz` install |
 | Not by machines | The window on real desktops, VPNs, and other systems. [Tell us](https://github.com/abdulrahman1s/linux-snitch/issues) what you find |
 

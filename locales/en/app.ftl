@@ -175,7 +175,7 @@ rules-of-group = { $name } (group of rules)
 offline-missing = The Service Is Not Running
 offline-missing-text = Linux Snitch shows what the service snitchd sees. Start it with “systemctl start linux-snitch”. This window connects by itself.
 offline-forbidden = No Permission
-offline-forbidden-text = Only members of the group linux-snitch may see and change connections. Add your user to it, then sign out and in again.
+offline-forbidden-text = Only members of the group linux-snitch may see and change connections. If you just installed it, restart the computer. Otherwise add your user to the group first.
 offline-version = The Service Has Another Version
 offline-version-text = Linux Snitch was updated, but the service still runs as it was. Restart it with “systemctl restart linux-snitch”.
 
@@ -201,6 +201,7 @@ usage =
     --background       no window, only alerts
     --dark, --light    instead of the style of the desktop
     --demo             invented connections, without the service
+    --transparent      with --demo: see the desktop behind it
     --screenshot FILE  save a picture of the demo as PNG, and end
     --size WxH         size of the window
     --version          show the version

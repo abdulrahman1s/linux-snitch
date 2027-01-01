@@ -197,7 +197,7 @@ rules-of-group = { $name } (مجموعة قواعد)
 offline-missing = الخدمة لا تعمل
 offline-missing-text = يعرض Linux Snitch ما تراه الخدمة snitchd. شغّلها بالأمر “systemctl start linux-snitch”، وستتصل هذه النافذة تلقائيًا.
 offline-forbidden = لا توجد صلاحية
-offline-forbidden-text = لا يستطيع رؤية الاتصالات وتغييرها إلا أعضاء المجموعة linux-snitch. أضف مستخدمك إليها، ثم سجّل الخروج والدخول من جديد.
+offline-forbidden-text = لا يستطيع رؤية الاتصالات وتغييرها إلا أعضاء المجموعة linux-snitch. إن ثبّتّه للتو فأعد تشغيل الحاسوب. وإلا فأضف مستخدمك إلى المجموعة أولًا.
 offline-version = الخدمة من إصدار آخر
 offline-version-text = جرى تحديث Linux Snitch، لكن الخدمة ما زالت تعمل بالإصدار السابق. أعد تشغيلها بالأمر “systemctl restart linux-snitch”.
 
@@ -222,6 +222,7 @@ usage =
     --background       بلا نافذة، التنبيهات فقط
     --dark, --light    بدلًا من مظهر سطح المكتب
     --demo             اتصالات مُختلقة، من دون الخدمة
+    --transparent      مع --demo: رؤية سطح المكتب خلف النافذة
     --screenshot FILE  حفظ صورة للعرض التجريبي بصيغة PNG ثم الإنهاء
     --size WxH         حجم النافذة
     --version          عرض الإصدار

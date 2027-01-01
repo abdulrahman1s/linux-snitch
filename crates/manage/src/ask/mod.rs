@@ -16,6 +16,7 @@ pub(crate) use page::Page;
 use crate::ui;
 use answer::Answer;
 use gtk::{gio, glib};
+pub(crate) use kept::write;
 use kept::{Answers, Setup};
 use question::{Private, Question};
 use server::{Client, PATIENCE, Problem, Server};

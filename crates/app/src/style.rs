@@ -2,6 +2,7 @@
 //! `~/.config/gtk-4.0` made for those can leave this window without a background.
 
 use gtk::{gdk, glib, prelude::*};
+use snitch_manage::look;
 
 /// That of the user's style sheet. The one added last counts, and GTK added it before ours.
 /// The map and the pages of `snitch-manage` come right after it.
@@ -42,14 +43,34 @@ pub fn start() {
     }
     let provider = gtk::CssProvider::new();
     gtk::style_context_add_provider_for_display(&display, &provider, USER + 50);
-    let load = move |style: &adw::StyleManager| {
+    let load = move || {
+        let style = adw::StyleManager::default();
         let colours =
             if style.is_dark() { include_str!("dark.css") } else { include_str!("light.css") };
-        provider.load_from_string(&format!("{colours}\n{}", include_str!("style.css")));
+        // Who needs more contrast gets a background.
+        let clear = look::is_transparent() && !style.is_high_contrast();
+        let clear = if clear { clear_style(style.is_dark()) } else { String::new() };
+        provider.load_from_string(&format!("{colours}\n{}\n{clear}", include_str!("style.css")));
     };
+    load();
     let style = adw::StyleManager::default();
-    load(&style);
-    style.connect_dark_notify(load);
+    for property in ["dark", "high-contrast"] {
+        let load = load.clone();
+        style.connect_notify_local(Some(property), move |_, _| load());
+    }
+    look::connect_transparent(move |_| load());
+}
+
+fn clear_style(dark: bool) -> String {
+    let (window, card, dim) = if dark {
+        ("rgb(30 30 30 / 50%)", "rgb(255 255 255 / 6%)", "rgb(255 255 255 / 72%)")
+    } else {
+        ("rgb(244 244 246 / 62%)", "rgb(255 255 255 / 55%)", "rgb(0 0 0 / 66%)")
+    };
+    format!(
+        "{}window.snitch {{ --window-bg-color: {window}; --card-bg-color: {card}; --snitch-dim: {dim}; }}",
+        include_str!("clear.css")
+    )
 }
 
 fn user_has_one() -> bool {

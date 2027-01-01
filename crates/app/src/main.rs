@@ -37,6 +37,8 @@ pub const ID: &str = "io.github.abdulrahman1s.LinuxSnitch";
 pub struct Options {
     background: bool,
     demo: bool,
+    /// Of the demo.
+    transparent: bool,
     dark: Option<bool>,
     /// An app to open and choose, by a part of its name.
     app: Option<String>,
@@ -65,6 +67,7 @@ fn parse(arguments: impl Iterator<Item = String>) -> Result<Command, String> {
             "--version" | "-V" => return Ok(Command::Version),
             "--background" => options.background = true,
             "--demo" => options.demo = true,
+            "--transparent" => options.transparent = true,
             "--dark" => options.dark = Some(true),
             "--light" => options.dark = Some(false),
             "--app" => options.app = Some(value()?),
@@ -114,7 +117,7 @@ fn main() -> glib::ExitCode {
         }
     };
     if options.demo
-        && let Err(problem) = demo()
+        && let Err(problem) = demo(options.transparent)
     {
         eprintln!("linux-snitch: {problem:#}");
         return glib::ExitCode::FAILURE;
@@ -123,7 +126,8 @@ fn main() -> glib::ExitCode {
 }
 
 /// A service with invented data, in this process.
-fn demo() -> Result<()> {
+fn demo(transparent: bool) -> Result<()> {
+    snitch_manage::look::use_demo(transparent);
     let folder = glib::mkdtemp(std::env::temp_dir().join("linux-snitch-XXXXXX"))
         .context("no folder for the demo")?;
     let socket = folder.join("socket");

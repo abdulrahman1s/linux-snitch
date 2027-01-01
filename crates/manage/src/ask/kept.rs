@@ -36,7 +36,7 @@ impl Setup {
     }
 }
 
-fn write(file: &Path, text: &[u8]) -> io::Result<()> {
+pub(crate) fn write(file: &Path, text: &[u8]) -> io::Result<()> {
     if let Some(folder) = file.parent() {
         fs::DirBuilder::new().recursive(true).mode(0o700).create(folder)?;
     }

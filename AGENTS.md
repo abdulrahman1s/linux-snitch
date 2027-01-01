@@ -178,6 +178,8 @@ never run `apply` or `undo` on the computer you work on.
   A test compares keys and placeholders. The widget has its own in `linux-snitch/translations`.
 - **Interface**: check light, dark and Arabic. Arabic runs from right to left, so use start and end, never
   left and right. Addresses, paths and the map stay left to right.
+  The window can be transparent (`manage/src/look.rs`, `app/src/clear.css`; try it with `--demo --transparent`): only the window
+  itself may have a colour then, and dialogs, menus, alerts and the map stay solid. Alerts have to be readable on anything.
 - **Rules**: the most specific one wins, not the first; equal ones are decided carefully (`rules.rs` has the order).
   Ids below 100 are ours, 100 to 999 come from the configuration of the system, those of users start at 1000.
   Rules of groups have no id, only a place in their file, and are not in `State`: windows ask for them with `GroupRules`.
